@@ -242,7 +242,23 @@ export type PlanOffer = {
 };
 export type PlanCatalog = { offers: PlanOffer[]; environment: "test" | "live"; live_sales_enabled: boolean; disclosures: string[] };
 export type Entitlements = { effective_plan: string; access_ends_at: string | null; capabilities: ArtistCapabilities; usage?: Record<string, number> };
-export type Subscription = { effective_plan: string; paid_through: string | null; cancel_at_period_end: boolean; renewal_pending: boolean; status?: string };
+export type SubscriptionPlanChange = {
+  reference: string;
+  target_plan: string;
+  status: string;
+  effective_at: string | null;
+  payment_url: string | null;
+};
+export type Subscription = {
+  effective_plan: string;
+  plan?: string | null;
+  paid_through: string | null;
+  period_end?: string | null;
+  cancel_at_period_end: boolean;
+  renewal_pending: boolean;
+  status?: string;
+  plan_change?: SubscriptionPlanChange | null;
+};
 export type Invoice = {
   reference: string;
   status: string;

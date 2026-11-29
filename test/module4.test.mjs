@@ -1,7 +1,28 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { checkoutAttemptMatches, checkoutReconciliationState } from "../src/lib/billing.ts";
+import { checkoutAttemptMatches, checkoutReconciliationState, planSelectionState } from "../src/lib/billing.ts";
 import { isStaleRightsError, scheduleInstantFromLocal } from "../src/lib/releases.ts";
+
+test("only the effective paid plan is current; other plans require a plan change", () => {
+  for (const effective_plan of ["artist_starter", "artist_pro"]) {
+    const subscription = { effective_plan, cancel_at_period_end: false };
+    for (const plan of ["artist_starter", "artist_pro"]) {
+      assert.equal(planSelectionState(plan, subscription), plan === effective_plan ? "current" : "change");
+    }
+  }
+});
+
+test("cancelled renewal retains the current plan until verified access ends", () => {
+  const subscription = { effective_plan: "artist_starter", cancel_at_period_end: true };
+  assert.equal(planSelectionState("artist_starter", subscription), "current");
+  assert.equal(planSelectionState("artist_pro", subscription), "change");
+  assert.equal(planSelectionState("artist_pro", { effective_plan: "free" }), "available");
+});
+
+test("unknown subscription state cannot enable a new checkout", () => {
+  assert.equal(planSelectionState("artist_pro", undefined), "unavailable");
+  assert.equal(planSelectionState("artist_starter", undefined), "unavailable");
+});
 
 test("checkout completion remains locked while access reconciliation is pending", () => {
   assert.equal(checkoutReconciliationState({ reference: "a", status: "pending" }), "pending");

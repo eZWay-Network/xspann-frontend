@@ -13,6 +13,15 @@ export function createCheckout(planCode: string, offerVersion: string, idempoten
   });
 }
 
+export function changeSubscriptionPlan(planCode: string, offerVersion: string, idempotencyKey: string, token: string) {
+  return apiRequest<SingleResponse<Subscription>>("/billing/subscription/change-plan", {
+    method: "POST", token, headers: { "Idempotency-Key": idempotencyKey },
+    body: JSON.stringify({ plan_code: planCode, offer_version: offerVersion }),
+  });
+}
+
+export const cancelPlanChange = (token: string) => apiRequest<SingleResponse<Subscription>>("/billing/subscription/cancel-plan-change", { method: "POST", token });
+
 export const createBillingPortal = (token: string) => apiRequest<SingleResponse<{ url: string }>>("/billing/portal", { method: "POST", token });
 export const cancelSubscription = (token: string) => apiRequest<SingleResponse<Subscription>>("/billing/subscription/cancel", { method: "POST", token });
 export const resumeSubscription = (token: string) => apiRequest<SingleResponse<Subscription>>("/billing/subscription/resume", { method: "POST", token });

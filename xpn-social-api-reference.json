@@ -1,7 +1,7 @@
 {
   "title": "XPN Social API reference",
   "version": "v1",
-  "baseUrl": "https://app.xpnsocial.com/api/v1",
+  "baseUrl": "http://localhost:8080/api/v1",
   "groups": {
     "Authentication": [
       {
@@ -723,8 +723,8 @@
             }
           ],
           "links": {
-            "first": "https://app.xpnsocial.com/api/v1/feed?page=1",
-            "last": "https://app.xpnsocial.com/api/v1/feed?page=1",
+            "first": "http://localhost:8080/api/v1/feed?page=1",
+            "last": "http://localhost:8080/api/v1/feed?page=1",
             "prev": null,
             "next": null
           },
@@ -977,8 +977,8 @@
             }
           ],
           "links": {
-            "first": "https://app.xpnsocial.com/api/v1/feed/following?page=1",
-            "last": "https://app.xpnsocial.com/api/v1/feed/following?page=1",
+            "first": "http://localhost:8080/api/v1/feed/following?page=1",
+            "last": "http://localhost:8080/api/v1/feed/following?page=1",
             "prev": null,
             "next": null
           },
@@ -1235,8 +1235,8 @@
             }
           ],
           "links": {
-            "first": "https://app.xpnsocial.com/api/v1/discover?page=1",
-            "last": "https://app.xpnsocial.com/api/v1/discover?page=1",
+            "first": "http://localhost:8080/api/v1/discover?page=1",
+            "last": "http://localhost:8080/api/v1/discover?page=1",
             "prev": null,
             "next": null
           },
@@ -1316,8 +1316,8 @@
             }
           ],
           "links": {
-            "first": "https://app.xpnsocial.com/api/v1/discover/people?page=1",
-            "last": "https://app.xpnsocial.com/api/v1/discover/people?page=1",
+            "first": "http://localhost:8080/api/v1/discover/people?page=1",
+            "last": "http://localhost:8080/api/v1/discover/people?page=1",
             "prev": null,
             "next": null
           },
@@ -1468,8 +1468,8 @@
             }
           ],
           "links": {
-            "first": "https://app.xpnsocial.com/api/v1/videos?page=1",
-            "last": "https://app.xpnsocial.com/api/v1/videos?page=1",
+            "first": "http://localhost:8080/api/v1/videos?page=1",
+            "last": "http://localhost:8080/api/v1/videos?page=1",
             "prev": null,
             "next": null
           },
@@ -1727,8 +1727,8 @@
             }
           ],
           "links": {
-            "first": "https://app.xpnsocial.com/api/v1/me/videos?page=1",
-            "last": "https://app.xpnsocial.com/api/v1/me/videos?page=1",
+            "first": "http://localhost:8080/api/v1/me/videos?page=1",
+            "last": "http://localhost:8080/api/v1/me/videos?page=1",
             "prev": null,
             "next": null
           },
@@ -2726,7 +2726,7 @@
         "alternate": {
           "data": {
             "upload_method": "multipart",
-            "upload_url": "https://app.xpnsocial.com/api/v1/uploads/videos/local",
+            "upload_url": "http://localhost:8080/api/v1/uploads/videos/local",
             "storage_path": null,
             "headers": [],
             "field_name": "file",
@@ -3022,8 +3022,8 @@
             }
           ],
           "links": {
-            "first": "https://app.xpnsocial.com/api/v1/users/suggestions?page=1",
-            "last": "https://app.xpnsocial.com/api/v1/users/suggestions?page=1",
+            "first": "http://localhost:8080/api/v1/users/suggestions?page=1",
+            "last": "http://localhost:8080/api/v1/users/suggestions?page=1",
             "prev": null,
             "next": null
           },
@@ -3205,8 +3205,8 @@
             }
           ],
           "links": {
-            "first": "https://app.xpnsocial.com/api/v1/users/{username}/videos?page=1",
-            "last": "https://app.xpnsocial.com/api/v1/users/{username}/videos?page=1",
+            "first": "http://localhost:8080/api/v1/users/{username}/videos?page=1",
+            "last": "http://localhost:8080/api/v1/users/{username}/videos?page=1",
             "prev": null,
             "next": null
           },
@@ -3278,8 +3278,8 @@
             }
           ],
           "links": {
-            "first": "https://app.xpnsocial.com/api/v1/users/{username}/followers?page=1",
-            "last": "https://app.xpnsocial.com/api/v1/users/{username}/followers?page=1",
+            "first": "http://localhost:8080/api/v1/users/{username}/followers?page=1",
+            "last": "http://localhost:8080/api/v1/users/{username}/followers?page=1",
             "prev": null,
             "next": null
           },
@@ -3351,8 +3351,8 @@
             }
           ],
           "links": {
-            "first": "https://app.xpnsocial.com/api/v1/users/{username}/following?page=1",
-            "last": "https://app.xpnsocial.com/api/v1/users/{username}/following?page=1",
+            "first": "http://localhost:8080/api/v1/users/{username}/following?page=1",
+            "last": "http://localhost:8080/api/v1/users/{username}/following?page=1",
             "prev": null,
             "next": null
           },
@@ -3443,8 +3443,8 @@
             }
           ],
           "links": {
-            "first": "https://app.xpnsocial.com/api/v1/videos/{video}/comments?page=1",
-            "last": "https://app.xpnsocial.com/api/v1/videos/{video}/comments?page=1",
+            "first": "http://localhost:8080/api/v1/videos/{video}/comments?page=1",
+            "last": "http://localhost:8080/api/v1/videos/{video}/comments?page=1",
             "prev": null,
             "next": null
           },
@@ -3533,8 +3533,8 @@
             }
           ],
           "links": {
-            "first": "https://app.xpnsocial.com/api/v1/comments/{comment}/replies?page=1",
-            "last": "https://app.xpnsocial.com/api/v1/comments/{comment}/replies?page=1",
+            "first": "http://localhost:8080/api/v1/comments/{comment}/replies?page=1",
+            "last": "http://localhost:8080/api/v1/comments/{comment}/replies?page=1",
             "prev": null,
             "next": null
           },
@@ -4018,8 +4018,8 @@
             }
           ],
           "links": {
-            "first": "https://app.xpnsocial.com/api/v1/me/liked-videos?page=1",
-            "last": "https://app.xpnsocial.com/api/v1/me/liked-videos?page=1",
+            "first": "http://localhost:8080/api/v1/me/liked-videos?page=1",
+            "last": "http://localhost:8080/api/v1/me/liked-videos?page=1",
             "prev": null,
             "next": null
           },
@@ -4236,8 +4236,8 @@
             }
           ],
           "links": {
-            "first": "https://app.xpnsocial.com/api/v1/me/saved-videos?page=1",
-            "last": "https://app.xpnsocial.com/api/v1/me/saved-videos?page=1",
+            "first": "http://localhost:8080/api/v1/me/saved-videos?page=1",
+            "last": "http://localhost:8080/api/v1/me/saved-videos?page=1",
             "prev": null,
             "next": null
           },
@@ -4456,8 +4456,8 @@
             }
           ],
           "links": {
-            "first": "https://app.xpnsocial.com/api/v1/me/blocks?page=1",
-            "last": "https://app.xpnsocial.com/api/v1/me/blocks?page=1",
+            "first": "http://localhost:8080/api/v1/me/blocks?page=1",
+            "last": "http://localhost:8080/api/v1/me/blocks?page=1",
             "prev": null,
             "next": null
           },
@@ -4711,8 +4711,8 @@
             }
           ],
           "links": {
-            "first": "https://app.xpnsocial.com/api/v1/notifications?page=1",
-            "last": "https://app.xpnsocial.com/api/v1/notifications?page=1",
+            "first": "http://localhost:8080/api/v1/notifications?page=1",
+            "last": "http://localhost:8080/api/v1/notifications?page=1",
             "prev": null,
             "next": null
           },
@@ -4912,8 +4912,8 @@
             }
           ],
           "links": {
-            "first": "https://app.xpnsocial.com/api/v1/audios?page=1",
-            "last": "https://app.xpnsocial.com/api/v1/audios?page=1",
+            "first": "http://localhost:8080/api/v1/audios?page=1",
+            "last": "http://localhost:8080/api/v1/audios?page=1",
             "prev": null,
             "next": null
           },
@@ -5120,8 +5120,8 @@
             }
           ],
           "links": {
-            "first": "https://app.xpnsocial.com/api/v1/audios/{audio}/videos?page=1",
-            "last": "https://app.xpnsocial.com/api/v1/audios/{audio}/videos?page=1",
+            "first": "http://localhost:8080/api/v1/audios/{audio}/videos?page=1",
+            "last": "http://localhost:8080/api/v1/audios/{audio}/videos?page=1",
             "prev": null,
             "next": null
           },
@@ -5209,8 +5209,8 @@
             }
           ],
           "links": {
-            "first": "https://app.xpnsocial.com/api/v1/me/saved-audios?page=1",
-            "last": "https://app.xpnsocial.com/api/v1/me/saved-audios?page=1",
+            "first": "http://localhost:8080/api/v1/me/saved-audios?page=1",
+            "last": "http://localhost:8080/api/v1/me/saved-audios?page=1",
             "prev": null,
             "next": null
           },
@@ -5644,7 +5644,8 @@
             "paid_through": "2026-10-31T15:00:00Z",
             "cancel_at_period_end": false,
             "period_end": "2026-10-31T15:00:00Z",
-            "renewal_pending": false
+            "renewal_pending": false,
+            "plan_change": null
           }
         },
         "example": [],
@@ -5684,8 +5685,8 @@
             }
           ],
           "links": {
-            "first": "https://app.xpnsocial.com/api/v1/me/billing/invoices?page=1",
-            "last": "https://app.xpnsocial.com/api/v1/me/billing/invoices?page=1",
+            "first": "http://localhost:8080/api/v1/me/billing/invoices?page=1",
+            "last": "http://localhost:8080/api/v1/me/billing/invoices?page=1",
             "prev": null,
             "next": null
           },
@@ -5789,7 +5790,8 @@
             "paid_through": "2026-10-31T15:00:00Z",
             "cancel_at_period_end": true,
             "period_end": "2026-10-31T15:00:00Z",
-            "renewal_pending": false
+            "renewal_pending": false,
+            "plan_change": null
           }
         },
         "example": [],
@@ -5806,6 +5808,43 @@
         "uri": "/api/v1/billing/subscription/cancel",
         "route": "/api/v1/billing/subscription/cancel",
         "id": "billingcontroller-cancel",
+        "auth": true,
+        "access": "verified_recovery",
+        "rate": 10,
+        "parameters": [],
+        "headers": [],
+        "contentType": null
+      },
+      {
+        "group": "Billing",
+        "title": "Withdraw pending plan change",
+        "description": "No request body. Releases an unapplied downgrade schedule or voids an unpaid upgrade invoice. Paid upgrades cannot be withdrawn. Restricted owners retain this recovery action. Cancellation is durable and retryable.",
+        "response": {
+          "data": {
+            "status": "active",
+            "plan": "artist_pro",
+            "effective_plan": "artist_pro",
+            "paid_through": "2026-10-31T15:00:00Z",
+            "cancel_at_period_end": false,
+            "period_end": "2026-10-31T15:00:00Z",
+            "renewal_pending": false,
+            "plan_change": null
+          }
+        },
+        "example": [],
+        "limit": null,
+        "status": "200",
+        "errors": {
+          "401": "Missing, expired, revoked or invalid bearer token.",
+          "403": "Inactive/unverified account, or an owner-only operation denied.",
+          "409": "State, ownership, version or idempotency conflict.",
+          "429": "Too many requests. Back off before retrying.",
+          "503": "Required integration is unavailable or not configured."
+        },
+        "method": "POST",
+        "uri": "/api/v1/billing/subscription/cancel-plan-change",
+        "route": "/api/v1/billing/subscription/cancel-plan-change",
+        "id": "billingcontroller-cancelplanchange",
         "auth": true,
         "access": "verified_recovery",
         "rate": 10,
@@ -5964,7 +6003,8 @@
             "paid_through": "2026-10-31T15:00:00Z",
             "cancel_at_period_end": false,
             "period_end": "2026-10-31T15:00:00Z",
-            "renewal_pending": false
+            "renewal_pending": false,
+            "plan_change": null
           }
         },
         "example": [],
@@ -5987,6 +6027,77 @@
         "parameters": [],
         "headers": [],
         "contentType": null
+      },
+      {
+        "group": "Billing",
+        "title": "Change paid plan",
+        "description": "Requires an active, paid, renewing subscription, current offer_version and Idempotency-Key. Free is excluded. Upgrades charge the prorated difference and activate after verified payment; payment_url handles payment action. Downgrades occur at renewal. Boost-credit increases are prorated; quotas retain the billing cycle. One unresolved change at a time; retry the same key after a timeout.",
+        "response": {
+          "data": {
+            "status": "active",
+            "plan": "artist_pro",
+            "effective_plan": "artist_pro",
+            "paid_through": "2026-10-31T15:00:00Z",
+            "cancel_at_period_end": false,
+            "period_end": "2026-10-31T15:00:00Z",
+            "renewal_pending": false,
+            "plan_change": {
+              "reference": "example",
+              "target_plan": "artist_pro",
+              "status": "awaiting_payment",
+              "effective_at": "2026-10-31T15:00:00Z",
+              "payment_url": "https://invoice.stripe.com/i/example"
+            }
+          }
+        },
+        "example": {
+          "plan_code": "artist_pro",
+          "offer_version": "2026-10-29"
+        },
+        "limit": null,
+        "status": "200",
+        "errors": {
+          "401": "Missing, expired, revoked or invalid bearer token.",
+          "403": "Inactive/unverified account, or an owner-only operation denied.",
+          "409": "State, ownership, version or idempotency conflict.",
+          "422": "Invalid parameters or a business validation failure.",
+          "429": "Too many requests. Back off before retrying.",
+          "503": "Required integration is unavailable or not configured."
+        },
+        "method": "POST",
+        "uri": "/api/v1/billing/subscription/change-plan",
+        "route": "/api/v1/billing/subscription/change-plan",
+        "id": "billingcontroller-changeplan",
+        "auth": true,
+        "access": "active_verified_adult",
+        "rate": 10,
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "type": "string",
+            "required": true,
+            "description": "<unique-plan-change-key>"
+          },
+          {
+            "name": "plan_code",
+            "in": "body",
+            "type": "string",
+            "required": true,
+            "description": "required · string · in:artist_starter,artist_pro"
+          },
+          {
+            "name": "offer_version",
+            "in": "body",
+            "type": "string",
+            "required": true,
+            "description": "required · string · max:40"
+          }
+        ],
+        "headers": {
+          "Idempotency-Key": "<unique-plan-change-key>"
+        },
+        "contentType": "application/json"
       }
     ],
     "Releases": [
@@ -6071,8 +6182,8 @@
             }
           ],
           "links": {
-            "first": "https://app.xpnsocial.com/api/v1/me/artist/releases?page=1",
-            "last": "https://app.xpnsocial.com/api/v1/me/artist/releases?page=1",
+            "first": "http://localhost:8080/api/v1/me/artist/releases?page=1",
+            "last": "http://localhost:8080/api/v1/me/artist/releases?page=1",
             "prev": null,
             "next": null
           },
@@ -6861,8 +6972,8 @@
             }
           ],
           "links": {
-            "first": "https://app.xpnsocial.com/api/v1/artists?page=1",
-            "last": "https://app.xpnsocial.com/api/v1/artists?page=1",
+            "first": "http://localhost:8080/api/v1/artists?page=1",
+            "last": "http://localhost:8080/api/v1/artists?page=1",
             "prev": null,
             "next": null
           },
@@ -7162,8 +7273,8 @@
             }
           ],
           "links": {
-            "first": "https://app.xpnsocial.com/api/v1/artists/{artist}/videos?page=1",
-            "last": "https://app.xpnsocial.com/api/v1/artists/{artist}/videos?page=1",
+            "first": "http://localhost:8080/api/v1/artists/{artist}/videos?page=1",
+            "last": "http://localhost:8080/api/v1/artists/{artist}/videos?page=1",
             "prev": null,
             "next": null
           },
@@ -7235,8 +7346,8 @@
             }
           ],
           "links": {
-            "first": "https://app.xpnsocial.com/api/v1/artists/{artist}/followers?page=1",
-            "last": "https://app.xpnsocial.com/api/v1/artists/{artist}/followers?page=1",
+            "first": "http://localhost:8080/api/v1/artists/{artist}/followers?page=1",
+            "last": "http://localhost:8080/api/v1/artists/{artist}/followers?page=1",
             "prev": null,
             "next": null
           },
@@ -8946,8 +9057,8 @@
             }
           ],
           "links": {
-            "first": "https://app.xpnsocial.com/api/v1/artists/{artist}/playlists?page=1",
-            "last": "https://app.xpnsocial.com/api/v1/artists/{artist}/playlists?page=1",
+            "first": "http://localhost:8080/api/v1/artists/{artist}/playlists?page=1",
+            "last": "http://localhost:8080/api/v1/artists/{artist}/playlists?page=1",
             "prev": null,
             "next": null
           },
@@ -9179,8 +9290,8 @@
             }
           ],
           "links": {
-            "first": "https://app.xpnsocial.com/api/v1/me/artist/playlists?page=1",
-            "last": "https://app.xpnsocial.com/api/v1/me/artist/playlists?page=1",
+            "first": "http://localhost:8080/api/v1/me/artist/playlists?page=1",
+            "last": "http://localhost:8080/api/v1/me/artist/playlists?page=1",
             "prev": null,
             "next": null
           },
@@ -9991,22 +10102,22 @@
             "policies": {
               "terms": {
                 "version": "2026-10-29",
-                "url": "https://xpnsocial.com/terms",
+                "url": "http://localhost:3000/terms",
                 "required": true
               },
               "privacy": {
                 "version": "2026-10-29",
-                "url": "https://xpnsocial.com/privacy",
+                "url": "http://localhost:3000/privacy",
                 "required": true
               },
               "community": {
                 "version": "2026-10-29",
-                "url": "https://xpnsocial.com/community",
+                "url": "http://localhost:3000/community",
                 "required": true
               },
               "marketing": {
                 "version": "2026-10-29",
-                "url": "https://xpnsocial.com/marketing-preferences",
+                "url": "http://localhost:3000/marketing-preferences",
                 "required": false
               }
             },
@@ -10105,7 +10216,7 @@
       {
         "group": "Account safety",
         "title": "Confirm a sensitive action",
-        "description": "Use exactly one credential: password or a Google ID token issued within five minutes for the already linked identity. Enabled staff must also supply a fresh six-digit TOTP. Proof expires in five minutes, is bound to the current bearer session and purpose, and can be consumed once. Staff access uses browser login and challenge; purpose=staff is rejected here. Suspended verified users may request privacy proofs.",
+        "description": "Use exactly one credential: password or a Google ID token issued within five minutes for the already linked identity. Proof expires in five minutes, is bound to the current bearer session and purpose, and can be consumed once. Staff access uses browser password login; purpose=staff is rejected here. Suspended verified users may request privacy proofs.",
         "response": {
           "data": {
             "proof": "<single-use-proof>",
@@ -10537,8 +10648,8 @@
             }
           ],
           "links": {
-            "first": "https://app.xpnsocial.com/api/v1/me/moderation-decisions?page=1",
-            "last": "https://app.xpnsocial.com/api/v1/me/moderation-decisions?page=1",
+            "first": "http://localhost:8080/api/v1/me/moderation-decisions?page=1",
+            "last": "http://localhost:8080/api/v1/me/moderation-decisions?page=1",
             "prev": null,
             "next": null
           },
@@ -10602,8 +10713,8 @@
             }
           ],
           "links": {
-            "first": "https://app.xpnsocial.com/api/v1/me/moderation-appeals?page=1",
-            "last": "https://app.xpnsocial.com/api/v1/me/moderation-appeals?page=1",
+            "first": "http://localhost:8080/api/v1/me/moderation-appeals?page=1",
+            "last": "http://localhost:8080/api/v1/me/moderation-appeals?page=1",
             "prev": null,
             "next": null
           },

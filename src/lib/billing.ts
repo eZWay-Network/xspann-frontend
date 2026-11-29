@@ -1,4 +1,28 @@
-import type { CheckoutStatus } from "@/types/api";
+import type { CheckoutStatus, Subscription } from "@/types/api";
+
+export function planSelectionState(planCode: string, subscription: Subscription | undefined) {
+  if (!subscription) return "unavailable";
+  if (subscription.effective_plan === planCode) return "current";
+  if (subscription.effective_plan !== "free") return "change";
+  return "available";
+}
+
+export function planChangeBlockReason(subscription: Subscription | undefined, now = Date.now()) {
+  if (!subscription) return "Checking current plan";
+  if (subscription.plan_change) return "Plan change pending";
+  if (subscription.renewal_pending) return "Subscription update pending";
+  if (subscription.cancel_at_period_end) return "Resume renewal to change plans";
+  if (subscription.status !== "active" || subscription.effective_plan === "free"
+    || !subscription.paid_through || !(Date.parse(subscription.paid_through) > now)) {
+    return "An active paid subscription is required";
+  }
+  return null;
+}
+
+export function isStalePlanOfferError(error: { status?: number; message?: string; errors?: Record<string, string[]> }) {
+  return (error.status === 409 || error.status === 422)
+    && (Boolean(error.errors?.offer_version) || /offer.*(changed|stale|version)|(?:changed|stale).*offer/i.test(error.message ?? ""));
+}
 
 export type CheckoutReconciliationState = "pending" | "reconciling" | "verified" | "terminal";
 
