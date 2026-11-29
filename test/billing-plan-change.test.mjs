@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { registerHooks } from "node:module";
 import test from "node:test";
-import { isStalePlanOfferError, planChangeBlockReason, planSelectionState } from "../src/lib/billing.ts";
+import { isPlanChangePending, isStalePlanOfferError, planChangeAttemptResolved, planChangeBlockReason, planChangeState, planSelectionState } from "../src/lib/billing.ts";
 import { clearPlanChangeAttempt, getPlanChangeAttempt, parsePlanChangeAttempt, savePlanChangeAttempt, subscribePlanChangeAttempts } from "../src/lib/plan-change-attempt.ts";
 
 // Node's TS runner needs the extension that the Next bundler resolves in production.
@@ -132,4 +132,37 @@ test("invalid and other-account saved attempts are ignored", () => {
   assert.equal(parsePlanChangeAttempt("{broken", 7), null);
   assert.equal(parsePlanChangeAttempt(JSON.stringify({ userId: 8, key: "key" }), 7), null);
   assert.equal(parsePlanChangeAttempt(JSON.stringify({ userId: 7, key: "key", planCode: "free", offerVersion: "v1", createdAt: "today" }), 7), null);
+});
+
+
+test("historical applied upgrades allow the next plan change without changing current access", () => {
+  const subscription = { ...starter, effective_plan: "artist_pro", plan_change: {
+    reference: "applied-1", target_plan: "artist_pro", status: "applied",
+    effective_at: "2026-11-29T00:00:00Z", payment_url: null,
+  } };
+  assert.equal(planChangeState(subscription.plan_change), "applied");
+  assert.equal(isPlanChangePending(subscription.plan_change), false);
+  assert.equal(planChangeBlockReason(subscription, now), null);
+  assert.equal(planSelectionState("artist_pro", subscription), "current");
+  assert.equal(planSelectionState("artist_starter", subscription), "change");
+  assert.equal(planChangeBlockReason({ ...subscription, renewal_pending: true }, now), "Subscription update pending");
+});
+
+test("only known terminal plan changes release pending-action guards", () => {
+  for (const status of ["awaiting_payment", "scheduled", "processing", "unknown_future_status"]) {
+    assert.equal(isPlanChangePending({ status }), true);
+  }
+  for (const status of ["applied", "cancelled", "canceled"]) {
+    assert.equal(isPlanChangePending({ status }), false);
+  }
+  assert.equal(isPlanChangePending(null), false);
+});
+
+test("historical changes cannot discard a new request's retry identity", () => {
+  const cancelled = { ...starter, plan_change: { target_plan: "artist_pro", status: "cancelled" } };
+  assert.equal(planChangeAttemptResolved("artist_pro", cancelled), false);
+  assert.equal(planChangeAttemptResolved("artist_pro", { ...cancelled, plan_change: { target_plan: "artist_pro", status: "applied" } }), false);
+  assert.equal(planChangeAttemptResolved("artist_pro", { ...cancelled, plan_change: { target_plan: "artist_pro", status: "awaiting_payment" } }), true);
+  assert.equal(planChangeAttemptResolved("artist_pro", { ...cancelled, effective_plan: "artist_pro" }), true);
+  assert.equal(planChangeAttemptResolved("artist_starter", { ...cancelled, plan_change: { target_plan: "artist_pro", status: "awaiting_payment" } }), false);
 });

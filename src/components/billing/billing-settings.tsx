@@ -7,6 +7,7 @@ import { ExternalLink, LoaderCircle, ReceiptText, RefreshCw } from "lucide-react
 import { useAuth } from "@/components/common/auth-provider";
 import { PlanChangeStatus } from "@/components/billing/plan-change-status";
 import { usePlanChange } from "@/hooks/use-plan-change";
+import { isPlanChangePending } from "@/lib/billing";
 import { ApiError } from "@/services/api";
 import { cancelSubscription, createBillingPortal, getEntitlements, getInvoices, resumeSubscription } from "@/services/billing";
 
@@ -49,7 +50,7 @@ export function BillingSettings() {
   });
   const current = subscription.data?.data;
   const restricted = Boolean(user?.restricted_access);
-  const pendingPlanChange = Boolean(current?.plan_change || billing.attempt);
+  const pendingPlanChange = Boolean(isPlanChangePending(current?.plan_change) || billing.attempt);
   const actionBusy = update.isPending || portal.isPending || billing.change.isPending || billing.withdraw.isPending;
   const resumeBlocked = restricted && Boolean(current?.cancel_at_period_end);
 

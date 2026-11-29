@@ -10,7 +10,7 @@ import { PlanChangeStatus } from "@/components/billing/plan-change-status";
 import { usePlanChange } from "@/hooks/use-plan-change";
 import { getPlanChangeAttempt } from "@/lib/plan-change-attempt";
 import { useCheckoutAttempt } from "@/hooks/use-checkout-attempt";
-import { checkoutAttemptMatches, planChangeBlockReason, planSelectionState } from "@/lib/billing";
+import { checkoutAttemptMatches, isPlanChangePending, planChangeBlockReason, planSelectionState } from "@/lib/billing";
 import { ApiError } from "@/services/api";
 import { getMyArtist } from "@/services/artists";
 import { createCheckout, clearCheckoutAttempt, getPlans, getStoredCheckoutAttempt, storeCheckoutAttempt, type StoredCheckoutAttempt } from "@/services/billing";
@@ -37,7 +37,7 @@ export function PricingPage() {
   const checkout = useMutation({
     mutationFn: async (offer: PlanOffer) => {
       if (!token || !user || !artist.data) throw new Error("Create an artist profile before choosing a paid plan.");
-      if (getPlanChangeAttempt(user.id) || subscription.data?.data.plan_change) throw new Error("Resolve your pending plan change before starting a purchase.");
+      if (getPlanChangeAttempt(user.id) || isPlanChangePending(subscription.data?.data.plan_change)) throw new Error("Resolve your pending plan change before starting a purchase.");
       const offerVersion = offer.offer_version ?? "";
       const existing = getStoredCheckoutAttempt(user.id);
       if (existing && !checkoutAttemptMatches(existing, offer.code, offerVersion)) {
@@ -74,7 +74,7 @@ export function PricingPage() {
   const currentSubscription = subscription.data?.data;
   const hasPaidAccess = Boolean(currentSubscription && currentSubscription.effective_plan !== "free");
   const changeBlocked = planChangeBlockReason(currentSubscription);
-  const planChangePending = Boolean(billing.attempt || currentSubscription?.plan_change);
+  const planChangePending = Boolean(billing.attempt || isPlanChangePending(currentSubscription?.plan_change));
   const billingBusy = checkout.isPending || billing.change.isPending || billing.withdraw.isPending;
   const selectedCatalogOffer = catalog?.offers.find((offer) => offer.code === selectedOffer?.code && offer.offer_version === selectedOffer.offer_version);
   const canConfirmPlanChange = Boolean(selectedCatalogOffer?.checkout_enabled && selectedOffer?.offer_version
@@ -87,7 +87,7 @@ export function PricingPage() {
     <div className="mx-auto max-w-3xl text-center"><span className="inline-flex items-center gap-2 rounded-full bg-violet-500/10 px-3 py-1.5 text-xs font-bold text-[var(--royal)]"><Sparkles size={14} /> Built for independent artists</span><h1 className="mt-5 text-4xl font-semibold tracking-tight sm:text-5xl">Grow your artist workspace</h1><p className="mt-4 text-base leading-7 text-[var(--muted)]">Start free, then unlock the tools you need. Monthly plans, clear limits and no hidden audience promises.</p>{catalog?.environment === "test" && <p className="mt-4 inline-flex items-center gap-2 rounded-lg bg-amber-500/10 px-3 py-2 text-xs font-semibold text-amber-300"><ShieldCheck size={15} /> Test purchase — no live charge</p>}</div>
     {activeAttempt && <div role="status" className="mx-auto mt-7 flex max-w-3xl flex-col gap-4 rounded-2xl border border-violet-500/25 bg-violet-500/[0.07] p-5 sm:flex-row sm:items-center sm:justify-between"><div><p className="font-semibold">Purchase already in progress</p><p className="mt-1 text-sm text-[var(--muted)]">{savedOffer?.name ?? activeAttempt.planCode.replaceAll("_", " ")} · operation saved {new Date(activeAttempt.createdAt).toLocaleString()}</p>{activeAttempt.reference && <p className="mt-1 break-all text-xs text-[var(--muted)]">Reference: {activeAttempt.reference}</p>}</div><div className="flex flex-wrap gap-2">{activeAttempt.reference ? <Link href={`/billing/return?reference=${encodeURIComponent(activeAttempt.reference)}`} className="primary-button">Check purchase</Link> : savedOffer ? <button type="button" disabled={checkout.isPending} onClick={() => checkout.mutate(savedOffer)} className="primary-button">{checkout.isPending && <LoaderCircle size={15} className="animate-spin" />} Retry saved request</button> : null}{activeAttempt.checkoutUrl && <a href={activeAttempt.checkoutUrl} className="inline-flex h-10 items-center gap-2 rounded-xl border border-[var(--line)] px-4 text-sm font-semibold">Resume checkout <ExternalLink size={14} /></a>}</div></div>}
     {hasPaidAccess && <p className="mx-auto mt-7 max-w-3xl rounded-xl bg-[var(--surface)] p-4 text-sm text-[var(--muted)]">Your current plan is {catalog?.offers.find((offer) => offer.code === currentSubscription!.effective_plan)?.name ?? currentSubscription!.effective_plan.replaceAll("_", " ")}. Upgrades charge the prorated difference and activate after verified payment. Downgrades take effect at renewal. Your billing cycle stays the same. {currentSubscription?.cancel_at_period_end && "Resume renewal in billing settings before changing plans."} <Link href="/settings/billing" className="font-bold text-[var(--royal)]">Manage billing</Link></p>}
-    {(planChangePending || billing.error) && <div className="mx-auto mt-7 max-w-3xl"><PlanChangeStatus billing={billing} busy={checkout.isPending} /></div>}
+    {(planChangePending || currentSubscription?.plan_change || billing.error) && <div className="mx-auto mt-7 max-w-3xl"><PlanChangeStatus billing={billing} busy={checkout.isPending} /></div>}
     {authenticated && subscription.isError && <p role="alert" className="mx-auto mt-7 max-w-3xl rounded-xl bg-pink-500/10 p-4 text-sm text-pink-300">We couldn’t verify your current plan. <button type="button" onClick={() => void subscription.refetch()} className="font-bold underline">Retry</button></p>}
     {error && <p role="alert" className="mx-auto mt-7 max-w-3xl rounded-xl border border-pink-500/20 bg-pink-500/10 p-4 text-sm text-pink-300">{error}</p>}
     <div className="mt-10 grid gap-5 lg:grid-cols-3">{catalog?.offers.map((offer) => <PlanCard key={offer.code} offer={offer} environment={catalog.environment} liveSalesEnabled={catalog.live_sales_enabled} authenticated={authenticated} enrolled={Boolean(artist.data)} enrollmentLoading={artist.isPending} restricted={Boolean(user?.restricted_access)} selectionState={planSelectionState(offer.code, currentSubscription)} subscriptionLoading={subscription.isPending} renewalPending={Boolean(currentSubscription?.renewal_pending)} changeBlocked={changeBlocked} planChangePending={planChangePending} hasOtherAttempt={Boolean(activeAttempt && !checkoutAttemptMatches(activeAttempt, offer.code, offer.offer_version ?? ""))} hasReferencedAttempt={Boolean(activeAttempt?.reference)} busy={billingBusy} onCheckout={() => { setError(""); billing.setError(""); if (hasPaidAccess) setSelectedOffer(offer); else checkout.mutate(offer); }} />)}</div>

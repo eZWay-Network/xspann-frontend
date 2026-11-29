@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/components/common/auth-provider";
-import { checkoutAttemptMatches, isStalePlanOfferError, planChangeBlockReason } from "@/lib/billing";
+import { checkoutAttemptMatches, isPlanChangePending, isStalePlanOfferError, planChangeAttemptResolved, planChangeBlockReason } from "@/lib/billing";
 import { clearPlanChangeAttempt, getPlanChangeAttempt, parsePlanChangeAttempt, planChangeAttemptSnapshot, savePlanChangeAttempt, subscribePlanChangeAttempts } from "@/lib/plan-change-attempt";
 import { ApiError } from "@/services/api";
 import { cancelPlanChange, changeSubscriptionPlan, getStoredCheckoutAttempt, getSubscription } from "@/services/billing";
@@ -33,10 +33,10 @@ export function usePlanChange() {
   const effectivePlan = current?.effective_plan;
   const paidThrough = current?.paid_through;
   const changeReference = current?.plan_change?.reference;
-  const changeTarget = current?.plan_change?.target_plan;
   const changeStatus = current?.plan_change?.status;
   const attemptKey = attempt?.key;
-  const attemptTarget = attempt?.planCode;
+  const attemptResolved = planChangeAttemptResolved(attempt?.planCode, current);
+  const pendingChange = isPlanChangePending(current?.plan_change);
 
   const refreshAccess = useCallback(() => {
     void client.invalidateQueries({ queryKey: ["invoices", userId] });
@@ -54,10 +54,10 @@ export function usePlanChange() {
 
   useEffect(() => {
     // Recover a lost mutation response once the server reports the pending change or verified target access.
-    if (userId && attemptKey && (changeTarget === attemptTarget || (!changeReference && effectivePlan === attemptTarget))) {
+    if (userId && attemptKey && attemptResolved) {
       clearPlanChangeAttempt(userId);
     }
-  }, [userId, attemptKey, attemptTarget, changeTarget, changeReference, effectivePlan]);
+  }, [userId, attemptKey, attemptResolved]);
 
   const refresh = subscription.refetch;
   // Poll briefly during payment/reconciliation; scheduled changes refresh on return or manually.
@@ -71,7 +71,7 @@ export function usePlanChange() {
     };
     document.addEventListener("visibilitychange", onVisible);
     let polls = 0;
-    const timer = (attemptKey || (changeReference && changeStatus !== "scheduled"))
+    const timer = ((attemptKey && !attemptResolved) || (pendingChange && changeStatus !== "scheduled"))
       ? window.setInterval(() => {
         if (++polls >= 12) window.clearInterval(timer);
         if (document.visibilityState === "visible") void refresh();
@@ -80,7 +80,7 @@ export function usePlanChange() {
       document.removeEventListener("visibilitychange", onVisible);
       window.clearInterval(timer);
     };
-  }, [userId, attemptKey, changeReference, changeStatus, refresh, refreshAccess]);
+  }, [userId, attemptKey, attemptResolved, pendingChange, changeReference, changeStatus, refresh, refreshAccess]);
 
   const acceptResponse = (response: SingleResponse<Subscription>) => {
     client.setQueryData(["subscription", userId], response);

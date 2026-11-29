@@ -1,4 +1,23 @@
-import type { CheckoutStatus, Subscription } from "@/types/api";
+import type { CheckoutStatus, Subscription, SubscriptionPlanChange } from "@/types/api";
+
+export function planChangeState(change: SubscriptionPlanChange | null | undefined) {
+  if (!change) return "none";
+  if (change.status === "applied") return "applied";
+  if (change.status === "cancelled" || change.status === "canceled") return "cancelled";
+  // Unrecognized states remain blocked until the server confirms a terminal result.
+  return "pending";
+}
+
+export function isPlanChangePending(change: SubscriptionPlanChange | null | undefined) {
+  return planChangeState(change) === "pending";
+}
+
+export function planChangeAttemptResolved(planCode: string | undefined, subscription: Subscription | undefined) {
+  if (!planCode || !subscription) return false;
+  return isPlanChangePending(subscription.plan_change)
+    ? subscription.plan_change?.target_plan === planCode
+    : subscription.effective_plan === planCode;
+}
 
 export function planSelectionState(planCode: string, subscription: Subscription | undefined) {
   if (!subscription) return "unavailable";
@@ -9,7 +28,7 @@ export function planSelectionState(planCode: string, subscription: Subscription 
 
 export function planChangeBlockReason(subscription: Subscription | undefined, now = Date.now()) {
   if (!subscription) return "Checking current plan";
-  if (subscription.plan_change) return "Plan change pending";
+  if (isPlanChangePending(subscription.plan_change)) return "Plan change pending";
   if (subscription.renewal_pending) return "Subscription update pending";
   if (subscription.cancel_at_period_end) return "Resume renewal to change plans";
   if (subscription.status !== "active" || subscription.effective_plan === "free"
