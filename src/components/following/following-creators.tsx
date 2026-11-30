@@ -13,9 +13,6 @@ import { followUser } from "@/services/follows";
 import { getSuggestedUsers } from "@/services/users";
 import type { UserSummary } from "@/types/api";
 
-const demoCover =
-  "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=900&q=85";
-
 export function FollowingCreators() {
   const { authenticated, loading: authLoading, token } = useAuth();
   const { theme } = useTheme();
@@ -93,7 +90,10 @@ export function FollowingCreators() {
                   ) : creator.cover_video_url ? (
                     <video src={`${creator.cover_video_url}#t=0.1`} muted playsInline preload="metadata" className="h-full w-full object-cover transition duration-300 group-hover:scale-105" />
                   ) : (
-                    <Image src={demoCover} alt="" fill sizes="(max-width: 768px) 50vw, 252px" className="object-cover transition duration-300 group-hover:scale-105" />
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-0 bg-[linear-gradient(145deg,#a1a1aa_0%,#71717a_45%,#3f3f46_100%)]"
+                    />
                   )}
                   <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.08),rgba(0,0,0,0.12)_38%,rgba(0,0,0,0.78))]" />
                   <div className="pointer-events-none absolute inset-x-4 bottom-4 z-20 flex flex-col items-center text-center">
