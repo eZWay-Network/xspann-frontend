@@ -96,7 +96,7 @@ export default function JoinFreePage() {
       </section>
 
       <footer className="border-t border-[var(--line)] px-5 py-8 text-sm text-[var(--muted)] sm:px-8">
-        <div className="mx-auto flex max-w-7xl flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"><p>© 2026 XPN social. Music, people and stories in motion.</p><nav aria-label="Footer" className="flex flex-wrap gap-5"><Link href="/feed">Explore</Link><Link href="/artists">Artists</Link><Link href="/pricing">Plans</Link><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><Link href="/delete-account">Account deletion</Link></nav></div>
+        <div className="mx-auto flex max-w-7xl flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"><p>© 2026 XPN social. Music, people and stories in motion.</p><nav aria-label="Footer" className="flex flex-wrap gap-5"><Link href="/feed">Explore</Link><Link href="/artists">Artists</Link><Link href="/pricing">Plans</Link><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><Link href="/settings/deletion">Account deletion</Link></nav></div>
       </footer>
     </main>
   );

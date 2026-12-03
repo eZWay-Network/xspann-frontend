@@ -4,7 +4,7 @@ import { LandingHeader } from "@/components/landing/landing-header";
 const legalLinks = [
   { href: "/privacy", label: "Privacy Policy" },
   { href: "/terms", label: "Terms of Service" },
-  { href: "/delete-account", label: "Account deletion" },
+  { href: "/settings/deletion", label: "Account deletion" },
 ];
 
 export function LegalPage({
@@ -53,7 +53,7 @@ export function LegalPage({
             <Link href="/pricing">Plans</Link>
             <Link href="/privacy">Privacy</Link>
             <Link href="/terms">Terms</Link>
-            <Link href="/delete-account">Account deletion</Link>
+            <Link href="/settings/deletion">Account deletion</Link>
           </nav>
         </div>
       </footer>

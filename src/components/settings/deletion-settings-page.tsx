@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, Download, LoaderCircle, ReceiptText, ShieldCheck, Trash2 } from "lucide-react";
+import { Download, LoaderCircle, Mail, ReceiptText, ShieldCheck, Trash2 } from "lucide-react";
 import { GoogleSignIn } from "@/components/forms/google-sign-in";
 import { useAuth } from "@/components/common/auth-provider";
 import { useTheme } from "@/components/common/theme-provider";
@@ -199,14 +199,14 @@ export function DeletionSettingsPage({ googleClientId }: { googleClientId: strin
 
         <section className={cx("mt-5 mb-4 rounded-2xl border p-6", panelClass)}>
           <div className="flex items-start gap-3">
-            <AlertTriangle size={18} className={cx("mt-0.5 shrink-0", isDark ? "text-amber-300" : "text-amber-500")} />
+            <Mail size={18} className={cx("mt-0.5 shrink-0", isDark ? "text-violet-300" : "text-violet-600")} />
             <div>
-              <h2 className="text-lg font-semibold">Signed out or locked out?</h2>
+              <h2 className="text-lg font-semibold">Confirm by email instead</h2>
               <p className={cx("mt-1 text-sm leading-6", mutedClass)}>
-                Anyone can request deletion without signing in. The public flow sends a confirmation email to the
-                account address, and you paste the one-time token from that email to confirm.{" "}
+                If you cannot reauthenticate on this device, request a one-time confirmation token by email and
+                paste it to confirm deletion.{" "}
                 <Link href="/delete-account" className="font-semibold text-[var(--royal)] hover:underline">
-                  Open the account deletion flow
+                  Open the account deletion page
                 </Link>
                 .
               </p>

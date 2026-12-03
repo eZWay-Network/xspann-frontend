@@ -101,7 +101,8 @@ const restoreTheme = `
 
 export const metadata: Metadata = {
   title: "XPN social",
-  description: "Discover artists, share releases and connect with fans on XPN social.",
+  description:
+    "Discover artists, share releases and connect with fans on XPN social.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -111,10 +112,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Script id="restore-theme" strategy="beforeInteractive">
           {restoreTheme}
         </Script>
-        <Script id="suppress-extension-runtime-errors" strategy="beforeInteractive">
+        <Script
+          id="suppress-extension-runtime-errors"
+          strategy="beforeInteractive"
+        >
           {suppressExtensionRuntimeErrors}
         </Script>
-        <Script id="strip-extension-hydration-attributes" strategy="beforeInteractive">
+        <Script
+          id="strip-extension-hydration-attributes"
+          strategy="beforeInteractive"
+        >
           {stripExtensionHydrationAttributes}
         </Script>
         <Providers>{children}</Providers>
