@@ -4,7 +4,7 @@ import { ProtectedRoute } from "@/components/common/protected-route";
 import { DeleteAccountPage } from "@/components/settings/delete-account-page";
 
 export const metadata: Metadata = {
-  title: "Account deletion — XPN social",
+  title: "Delete account — XPN social",
   description: "Request and confirm deletion of your XPN social account by email.",
 };
 

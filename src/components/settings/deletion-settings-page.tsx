@@ -205,7 +205,7 @@ export function DeletionSettingsPage({ googleClientId }: { googleClientId: strin
               <p className={cx("mt-1 text-sm leading-6", mutedClass)}>
                 If you cannot reauthenticate on this device, request a one-time confirmation token by email and
                 paste it to confirm deletion.{" "}
-                <Link href="/delete-account" className="font-semibold text-[var(--royal)] hover:underline">
+                <Link href="/settings/delete-account" className="font-semibold text-[var(--royal)] hover:underline">
                   Open the account deletion page
                 </Link>
                 .

@@ -11,6 +11,12 @@ const nextConfig: NextConfig = {
         destination: "/feed",
         permanent: false,
       },
+      {
+        // Deletion now lives under Settings; keep old email/bookmark links working.
+        source: "/delete-account",
+        destination: "/settings/delete-account",
+        permanent: false,
+      },
     ];
   },
   async rewrites() {

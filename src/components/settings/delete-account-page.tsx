@@ -44,9 +44,9 @@ export function DeleteAccountPage() {
         <h1 className="mt-1 text-2xl font-semibold">Delete an XPN social account</h1>
         <p className="mt-3 text-sm leading-6 text-[var(--muted)]">
           Request a confirmation email for this account, then paste the one-time token from that email to confirm.
-          For a guided request with identity confirmation, use{" "}
+          Prefer a guided request with identity confirmation?{" "}
           <Link href="/settings/deletion" className="font-semibold text-[var(--royal)] hover:underline">
-            Settings → Delete account
+            Open the guided deletion page
           </Link>
           .
         </p>
@@ -91,10 +91,10 @@ export function DeleteAccountPage() {
         )}
 
         <Link
-          href="/settings/deletion"
+          href="/settings"
           className="mt-6 inline-block text-sm font-bold text-[var(--royal)] hover:underline"
         >
-          Back to delete account settings
+          Back to settings
         </Link>
         <div className="mt-4 flex gap-5 text-sm font-semibold text-[var(--muted)]">
           <Link href="/privacy" className="transition hover:text-[var(--foreground)]">Privacy Policy</Link>

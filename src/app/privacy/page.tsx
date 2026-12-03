@@ -144,7 +144,7 @@ export default function PrivacyPage() {
           </li>
           <li>
             <b>Deletion.</b> Delete your account from <Link href="/settings/deletion">Settings → Delete account</Link>{" "}
-            or request it by email from the <Link href="/delete-account">account deletion page</Link>. See &ldquo;Data retention and
+            or request it by email from the <Link href="/settings/delete-account">account deletion page</Link>. See &ldquo;Data retention and
             deletion&rdquo; below for what happens next.
           </li>
           <li>

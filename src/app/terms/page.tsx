@@ -197,7 +197,7 @@ export default function TermsPage() {
         <p>
           You can delete your account at any time from{" "}
           <Link href="/settings/deletion">Settings → Delete account</Link>, or with email confirmation from the{" "}
-          <Link href="/delete-account">account deletion page</Link>. Deletion requests require identity once accepted, your session is revoked immediately and your
+          <Link href="/settings/delete-account">account deletion page</Link>. Deletion requests require identity confirmation; once accepted, your session is revoked immediately and your
           account moves into cleanup. See our <Link href="/privacy">Privacy Policy</Link> for what is removed and
           what may be retained.
         </p>
