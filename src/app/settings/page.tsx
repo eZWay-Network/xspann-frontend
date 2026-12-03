@@ -179,6 +179,7 @@ function SettingsContent() {
             <div className="grid gap-3 sm:grid-cols-2">
               <Link href="/settings/privacy" className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-4 transition hover:border-violet-500/30"><p className="font-bold">Privacy & communication</p><p className={cx("mt-1 text-sm", mutedClass)}>Policies, preferences, data export and deletion.</p></Link>
               <Link href="/settings/billing" className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-4 transition hover:border-violet-500/30"><p className="font-bold">Subscription & invoices</p><p className={cx("mt-1 text-sm", mutedClass)}>Plan status, receipts and renewal controls.</p></Link>
+              <Link href="/settings/deletion" className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-4 transition hover:border-violet-500/30"><p className="font-bold">Delete account</p><p className={cx("mt-1 text-sm", mutedClass)}>Export first, then permanently remove your account.</p></Link>
             </div>
           </section>
 
