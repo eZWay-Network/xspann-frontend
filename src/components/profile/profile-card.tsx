@@ -2,7 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element -- Local backend media thumbnails bypass Next image optimization. */
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -81,6 +81,13 @@ export function ProfileCard({ username }: { username: string }) {
   const [avatarUploading, setAvatarUploading] = useState(false);
   const [editError, setEditError] = useState("");
   const [editFieldErrors, setEditFieldErrors] = useState<Record<string, string[]>>({});
+  const avatarUploadRef = useRef<{ controller: AbortController; previewUrl: string } | null>(null);
+  useEffect(() => () => {
+    const upload = avatarUploadRef.current;
+    avatarUploadRef.current = null;
+    upload?.controller.abort();
+    if (upload) URL.revokeObjectURL(upload.previewUrl);
+  }, []);
   const isDark = theme === "dark";
   const queryClient = useQueryClient();
   const authScope = token && viewer ? viewer.id : "guest";
@@ -226,9 +233,55 @@ export function ProfileCard({ username }: { username: string }) {
     }
   };
 
+  const resetAvatarUpload = () => {
+    const upload = avatarUploadRef.current;
+    avatarUploadRef.current = null;
+    upload?.controller.abort();
+    if (upload) URL.revokeObjectURL(upload.previewUrl);
+    setAvatarUploading(false);
+    setEditAvatarPreview("");
+  };
+
+  const closeEditProfile = () => {
+    resetAvatarUpload();
+    setEditingProfile(false);
+  };
+
+  const clearAvatarError = () => {
+    setEditFieldErrors((errors) => ({ ...errors, avatar: [] }));
+    setEditError("");
+  };
+
+  const showEditError = (error: unknown, fallback: string, photoUpload = false) => {
+    if (!(error instanceof ApiError)) {
+      if (photoUpload) setEditFieldErrors((errors) => ({ ...errors, avatar: [fallback] }));
+      else setEditError(fallback);
+      return;
+    }
+
+    // Upload validation uses "file"; the profile form displays it beside the photo.
+    const fieldErrors: Record<string, string[]> = {};
+    const generalErrors: string[] = [];
+    for (const [key, messages] of Object.entries(error.errors)) {
+      const field = photoUpload || key === "file" || key === "avatar_url" ? "avatar" : key;
+      if (["username", "name", "avatar", "bio"].includes(field)) {
+        fieldErrors[field] = [...(fieldErrors[field] ?? []), ...messages];
+      } else {
+        generalErrors.push(...messages);
+      }
+    }
+    if (photoUpload && !Object.values(fieldErrors).some((messages) => messages.length)) {
+      fieldErrors.avatar = [error.message];
+    }
+    setEditFieldErrors((errors) => ({ ...errors, ...fieldErrors }));
+    const hasFieldErrors = Object.values(fieldErrors).some((messages) => messages.length);
+    setEditError(generalErrors.join(" ") || (hasFieldErrors ? "" : error.message));
+  };
+
   const openEditProfile = () => {
     if (!profile) return;
 
+    resetAvatarUpload();
     setEditDraft({
       username: profile.username,
       name: profile.name ?? profile.username,
@@ -273,7 +326,7 @@ export function ProfileCard({ username }: { username: string }) {
 
   const submitEditProfile = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!profile || !token) return;
+    if (!profile || !token || editSaving || avatarUploading) return;
 
     setEditSaving(true);
     setEditError("");
@@ -283,24 +336,21 @@ export function ProfileCard({ username }: { username: string }) {
       const payload = {
         username: editDraft.username.trim(),
         name: editDraft.name.trim() || null,
-        avatar: editDraft.avatar.trim() || null,
+        ...(editDraft.avatar.trim() !== (profile.avatar ?? "")
+          ? { avatar: editDraft.avatar.trim() || null }
+          : {}),
         bio: editDraft.bio.trim().slice(0, BIO_MAX_LENGTH) || null,
       };
       const response = await updateProfile(payload, token);
       setCachedProfile((current) => ({ ...current, ...response.data }));
       await refreshUser().catch(() => undefined);
-      setEditingProfile(false);
+      closeEditProfile();
 
       if (response.data.username !== profile.username) {
         router.replace(`/profile/${response.data.username}`);
       }
     } catch (caughtError) {
-      if (caughtError instanceof ApiError) {
-        setEditError(caughtError.message);
-        setEditFieldErrors(caughtError.errors);
-      } else {
-        setEditError("Could not update profile.");
-      }
+      showEditError(caughtError, "Could not update profile.");
     } finally {
       setEditSaving(false);
     }
@@ -309,25 +359,29 @@ export function ProfileCard({ username }: { username: string }) {
   const handleAvatarUpload = async (file: File | undefined) => {
     if (!file || !token) return;
 
+    resetAvatarUpload();
+    clearAvatarError();
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 5 * 1024 * 1024) {
+      setEditFieldErrors((errors) => ({ ...errors, avatar: ["Upload a JPG, PNG, or WebP image up to 5 MB."] }));
+      return;
+    }
+
     const previewUrl = URL.createObjectURL(file);
+    const upload = { controller: new AbortController(), previewUrl };
+    avatarUploadRef.current = upload;
     setEditAvatarPreview(previewUrl);
     setAvatarUploading(true);
-    setEditError("");
-    setEditFieldErrors((errors) => ({ ...errors, avatar: [] }));
 
     try {
-      const response = await uploadAvatar(file, token);
+      const response = await uploadAvatar(file, token, upload.controller.signal);
+      if (avatarUploadRef.current !== upload) return;
       setEditDraft((draft) => ({ ...draft, avatar: response.data.avatar_url }));
     } catch (caughtError) {
-      setEditAvatarPreview("");
-      if (caughtError instanceof ApiError) {
-        setEditError(caughtError.message);
-        setEditFieldErrors(caughtError.errors);
-      } else {
-        setEditError("Could not upload profile photo.");
-      }
+      if (avatarUploadRef.current !== upload) return;
+      showEditError(caughtError, "Could not upload profile photo.", true);
     } finally {
-      setAvatarUploading(false);
+      // A dismissed upload must never overwrite a reopened editor or a newer upload.
+      if (avatarUploadRef.current === upload) resetAvatarUpload();
     }
   };
 
@@ -632,7 +686,7 @@ export function ProfileCard({ username }: { username: string }) {
         </div>
         {!profileContentHidden && activeVideoQuery.hasNextPage && <div className="mt-5 text-center"><button type="button" disabled={activeVideoQuery.isFetchingNextPage} onClick={() => void activeVideoQuery.fetchNextPage()} className="h-10 rounded-lg border border-[var(--line)] px-5 text-sm font-bold disabled:opacity-50">{activeVideoQuery.isFetchingNextPage ? "Loading…" : "Load more"}</button></div>}
       </div>
-      <Dialog open={editingProfile} onOpenChange={setEditingProfile}>
+      <Dialog open={editingProfile} onOpenChange={(open) => { if (!open) closeEditProfile(); }}>
         <DialogContent className="flex h-[min(92vh,760px)] flex-col p-0">
           <DialogHeader className={cx("border-b px-6 py-5 pr-16", modalDividerClass)}>
             <DialogTitle className="text-xl font-black">Edit profile</DialogTitle>
@@ -644,7 +698,7 @@ export function ProfileCard({ username }: { username: string }) {
           <form onSubmit={submitEditProfile} className="flex min-h-0 flex-1 flex-col">
             <div className={cx("modern-scrollbar min-h-0 flex-1 divide-y overflow-y-auto px-6", modalDivideClass)}>
               <div className="grid gap-5 py-6 sm:grid-cols-[128px_1fr]">
-                <label className={cx("text-sm font-bold", modalLabelClass)}>Profile photo</label>
+                <label htmlFor="profile-avatar" className={cx("text-sm font-bold", modalLabelClass)}>Profile photo</label>
                   <div className="flex flex-col gap-4">
                     <div className="relative h-24 w-24">
                       <UserAvatar src={editAvatarPreview || editDraft.avatar || null} size={96} className={cx("h-24 w-24 ring-2", modalPhotoRingClass)} />
@@ -678,11 +732,12 @@ export function ProfileCard({ username }: { username: string }) {
                             }}
                           />
                         </label>
-                        {editDraft.avatar && (
+                        {(editDraft.avatar || editAvatarPreview || avatarUploading) && (
                           <button
                             type="button"
                             onClick={() => {
-                              setEditAvatarPreview("");
+                              resetAvatarUpload();
+                              clearAvatarError();
                               setEditDraft((draft) => ({ ...draft, avatar: "" }));
                             }}
                             className={cx("h-10 rounded-md border px-4 text-sm font-bold transition", modalSoftButtonClass)}
@@ -692,9 +747,11 @@ export function ProfileCard({ username }: { username: string }) {
                         )}
                       </div>
                       <input
+                        id="profile-avatar"
                         value={editDraft.avatar}
                         onChange={(event) => {
-                          setEditAvatarPreview("");
+                          resetAvatarUpload();
+                          clearAvatarError();
                           setEditDraft((draft) => ({ ...draft, avatar: event.target.value }));
                         }}
                         placeholder="Avatar URL, or upload a photo"
@@ -771,7 +828,7 @@ export function ProfileCard({ username }: { username: string }) {
               <DialogFooter className={cx("shrink-0 border-t px-4 py-4 sm:px-6", modalFooterClass)}>
                 <button
                   type="button"
-                  onClick={() => setEditingProfile(false)}
+                  onClick={closeEditProfile}
                   className={cx("h-10 min-w-24 rounded-md border px-5 text-sm font-bold transition", modalSoftButtonClass)}
                 >
                   Cancel

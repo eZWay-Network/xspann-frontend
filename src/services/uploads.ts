@@ -87,7 +87,7 @@ export function uploadLocalAudio(file: File, token: string) {
   });
 }
 
-export function uploadAvatar(file: File, token: string) {
+export function uploadAvatar(file: File, token: string, signal?: AbortSignal) {
   const body = new FormData();
   body.append("file", file);
 
@@ -95,5 +95,6 @@ export function uploadAvatar(file: File, token: string) {
     method: "POST",
     token,
     body,
+    signal,
   });
 }
