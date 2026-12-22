@@ -213,7 +213,7 @@ export function PrivacySettings({ googleClientId }: { googleClientId: string }) 
 
         {user?.restricted_access && (
           <p className="mt-5 rounded-xl border border-amber-500/20 bg-amber-500/10 p-4 text-sm text-amber-300">
-            This account has restricted access. Recovery, appeals, export, deletion and limited billing remain available.
+            This account has restricted access. Recovery, appeals, data export and account deletion remain available.
           </p>
         )}
         {message && <p role="status" className="mt-5 rounded-xl bg-emerald-500/10 p-4 text-sm text-emerald-300">{message}</p>}

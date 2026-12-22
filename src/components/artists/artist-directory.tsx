@@ -5,11 +5,13 @@ import Link from "next/link";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { LoaderCircle, MapPin, Music2, Search, Sparkles, Users } from "lucide-react";
 import { useState } from "react";
+import { useSubscriptionsEnabled } from "@/hooks/use-subscriptions-enabled";
 import { useAuth } from "@/components/common/auth-provider";
 import { XpnLoader } from "@/components/common/xpn-loader";
 import { getArtists, getArtistTaxonomy } from "@/services/artists";
 
 export function ArtistDirectory() {
+  const subscriptions = useSubscriptionsEnabled();
   const { token, user } = useAuth();
   const [query, setQuery] = useState("");
   const [genreId, setGenreId] = useState(0);
@@ -38,7 +40,7 @@ export function ArtistDirectory() {
       {artists.isError && <div className="mt-8 rounded-xl border border-pink-500/20 bg-pink-500/5 p-6 text-sm">Artists could not be loaded. <button onClick={() => void artists.refetch()} className="font-bold text-[var(--royal)]">Try again</button></div>}
       <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {results.map((artist) => <Link key={artist.id} href={`/artists/${artist.slug}`} className="group overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--panel)] transition hover:-translate-y-0.5 hover:border-violet-500/30">
-          <div className="relative aspect-[2/1] bg-[linear-gradient(135deg,#2e1065,#18181b)]">{artist.image_url ? <Image src={artist.image_url} alt="" fill sizes="(max-width: 768px) 100vw, 33vw" className="object-cover transition duration-300 group-hover:scale-[1.02]" /> : <div className="grid h-full place-items-center"><Music2 size={40} className="text-violet-300/70" /></div>}<span className="absolute bottom-3 left-3 rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-bold text-white">{artist.presentation.enhanced_directory_card ? "PRO ARTIST" : "ARTIST"}</span></div>
+          <div className="relative aspect-[2/1] bg-[linear-gradient(135deg,#2e1065,#18181b)]">{artist.image_url ? <Image src={artist.image_url} alt="" fill sizes="(max-width: 768px) 100vw, 33vw" className="object-cover transition duration-300 group-hover:scale-[1.02]" /> : <div className="grid h-full place-items-center"><Music2 size={40} className="text-violet-300/70" /></div>}<span className="absolute bottom-3 left-3 rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-bold text-white">{subscriptions && artist.presentation.enhanced_directory_card ? "PRO ARTIST" : "ARTIST"}</span></div>
           <div className="p-5"><div className="flex items-start justify-between gap-3"><div><h2 className="text-lg font-semibold">{artist.stage_name}</h2><p className="mt-1 text-xs text-[var(--muted)]">@{artist.slug}</p></div><span className="inline-flex items-center gap-1 text-xs text-[var(--muted)]"><Users size={14} /> {artist.followers_count}</span></div>{artist.bio && <p className="mt-3 line-clamp-2 text-sm leading-6 text-[var(--muted)]">{artist.bio}</p>}<div className="mt-4 flex flex-wrap gap-2">{artist.genres.slice(0, 3).map((genre) => <span key={genre.id} className="rounded-full bg-violet-500/10 px-2.5 py-1 text-[11px] font-semibold text-[var(--royal)]">{genre.name}</span>)}{artist.location && <span className="inline-flex items-center gap-1 px-1 py-1 text-[11px] text-[var(--muted)]"><MapPin size={12} /> {artist.location}</span>}</div></div>
         </Link>)}
       </div>

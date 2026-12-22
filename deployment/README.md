@@ -24,6 +24,12 @@ NEXT_TELEMETRY_DISABLED=1
 
 Both URL settings require a rebuild when changed. `API_BACKEND_URL` is an origin, without `/api/v1`.
 
+### Subscription visibility
+
+The API server owns `SUBSCRIPTION_ENABLED` and defaults to `false`. The site only displays pricing and billing when `GET /api/v1/policies` returns the boolean `data.subscription_enabled: true`. A missing field, invalid response or unavailable backend hides these controls. The Next server must be able to reach the same API as the browser.
+
+After changing the backend flag, refresh the backend configuration cache if used and reload the site. No Next rebuild is needed for flag changes. Verify `/pricing` redirects to `/feed` when disabled. Enabling the interface still requires separate Stripe configuration for checkout and the existing live-sales review before production sales.
+
 ## Operations
 
 ```bash

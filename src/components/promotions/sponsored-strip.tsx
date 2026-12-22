@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Flag, Play } from "lucide-react";
+import { useSubscriptionsEnabled } from "@/hooks/use-subscriptions-enabled";
 import { useAuth } from "@/components/common/auth-provider";
 import { ReportTargetForm } from "@/components/common/report-target-form";
 import { getPromotionEventId } from "@/lib/promotions";
@@ -13,8 +14,9 @@ import { discoverInventory, getPromotedPlacements, recordPromotionEvent } from "
 import type { PromotionPlacement } from "@/types/api";
 
 export function SponsoredStrip() {
+  const subscriptions = useSubscriptionsEnabled();
   const { token, user, loading } = useAuth();
-  const ready = !loading && Boolean(token) === Boolean(user);
+  const ready = subscriptions && !loading && Boolean(token) === Boolean(user);
   const placements = useQuery({
     queryKey: ["promoted-placements", discoverInventory, "web", user?.id ?? "guest"],
     queryFn: ({ signal }) => getPromotedPlacements(token, signal),

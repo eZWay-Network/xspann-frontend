@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getSubscriptionsEnabled } from "@/lib/subscriptions.server";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -32,13 +33,14 @@ const listenerFeatures = [
 const artistFeatures = [
   { icon: Upload, title: "Share your work", body: "Publish original video, use eligible sounds and keep control of your releases." },
   { icon: LibraryBig, title: "Build your artist home", body: "Create a public profile, organize playlists and highlight your music." },
-  { icon: BellRing, title: "Grow with your fans", body: "Understand your audience and use available artist updates, scheduling and promotion tools." },
+  { icon: BellRing, title: "Grow with your fans", body: "See how your releases perform and stay connected with the people who follow you." },
 ];
 
-export default function JoinFreePage() {
+export default async function JoinFreePage() {
+  const subscriptions = await getSubscriptionsEnabled();
   return (
     <main className="min-h-dvh overflow-x-hidden bg-[var(--background)] text-[var(--foreground)]">
-      <LandingHeader />
+      <LandingHeader subscriptions={subscriptions} />
 
       <section className="relative isolate overflow-hidden">
         <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle_at_16%_22%,rgba(124,58,237,.23),transparent_31%),radial-gradient(circle_at_86%_18%,rgba(244,63,94,.12),transparent_27%)]" />
@@ -83,7 +85,7 @@ export default function JoinFreePage() {
         </div>
       </section>
 
-      <LandingLiveContent />
+      <LandingLiveContent subscriptions={subscriptions} />
 
       <section className="relative overflow-hidden px-5 py-20 sm:px-8 sm:py-28">
         <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_center,rgba(124,58,237,.18),transparent_56%)]" />
@@ -96,7 +98,7 @@ export default function JoinFreePage() {
       </section>
 
       <footer className="border-t border-[var(--line)] px-5 py-8 text-sm text-[var(--muted)] sm:px-8">
-        <div className="mx-auto flex max-w-7xl flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"><p>© 2026 XPN social. Music, people and stories in motion.</p><nav aria-label="Footer" className="flex flex-wrap gap-5"><Link href="/feed">Explore</Link><Link href="/artists">Artists</Link><Link href="/pricing">Plans</Link><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><Link href="/settings/deletion">Account deletion</Link></nav></div>
+        <div className="mx-auto flex max-w-7xl flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"><p>© 2026 XPN social. Music, people and stories in motion.</p><nav aria-label="Footer" className="flex flex-wrap gap-5"><Link href="/feed">Explore</Link><Link href="/artists">Artists</Link>{subscriptions && <Link href="/pricing">Plans</Link>}<Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><Link href="/settings/deletion">Account deletion</Link></nav></div>
       </footer>
     </main>
   );

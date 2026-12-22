@@ -5,7 +5,7 @@ import { ArrowRight, LogIn } from "lucide-react";
 import { Logo } from "@/components/common/logo";
 import { useAuth } from "@/components/common/auth-provider";
 
-export function LandingHeader() {
+export function LandingHeader({ subscriptions }: { subscriptions: boolean }) {
   const { authenticated, loading } = useAuth();
 
   return (
@@ -15,7 +15,7 @@ export function LandingHeader() {
         <nav aria-label="Landing navigation" className="hidden items-center gap-7 text-sm font-semibold text-[var(--muted)] md:flex">
           <Link href="/feed" className="transition hover:text-[var(--foreground)]">Explore</Link>
           <Link href="/artists" className="transition hover:text-[var(--foreground)]">Artists</Link>
-          <Link href="/pricing" className="transition hover:text-[var(--foreground)]">Artist plans</Link>
+          {subscriptions && <Link href="/pricing" className="transition hover:text-[var(--foreground)]">Artist plans</Link>}
         </nav>
         <div className="flex items-center gap-2">
           {!loading && authenticated ? (

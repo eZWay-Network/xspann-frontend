@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getSubscriptionsEnabled } from "@/lib/subscriptions.server";
 import Link from "next/link";
 import { LegalPage, LegalSection } from "@/components/legal/legal-page";
 
@@ -8,9 +9,11 @@ export const metadata: Metadata = {
     "How XPN social collects, uses, shares and protects your information, and the controls you have over it.",
 };
 
-export default function PrivacyPage() {
+export default async function PrivacyPage() {
+  const subscriptions = await getSubscriptionsEnabled();
   return (
     <LegalPage
+      subscriptions={subscriptions}
       eyebrow="Legal"
       title="Privacy Policy"
       updated="December 3, 2026"
@@ -48,18 +51,20 @@ export default function PrivacyPage() {
           </li>
           <li>
             <b>Activity and interactions.</b> Likes, saves, follows, blocks, reports, notification activity,
-            artist update subscriptions and message read states.
+            artist update preferences and message read states.
           </li>
           <li>
             <b>Communication choices.</b> Whether you allow direct messages, enable artist updates and message
             alerts, and mute new conversations.
           </li>
+          {subscriptions && (
+            <li>
+              <b>Billing.</b> Your plan, subscription status, renewal history and invoices. Payments are processed
+              by Stripe; XPN social does not store your full card number.
+            </li>
+          )}
           <li>
-            <b>Billing.</b> Your plan, subscription status, renewal history and invoices. Payments are processed
-            by Stripe; XPN social does not store your full card number.
-          </li>
-          <li>
-            <b>Promotions.</b> If you run campaigns as an artist: drafts, schedules, offer acceptances and
+            <b>Promotions.</b> If you run campaigns as an artist: drafts, schedules{subscriptions && ", offer acceptances"} and
             advertising-rights declarations.
           </li>
           <li>
@@ -77,7 +82,7 @@ export default function PrivacyPage() {
           <li>Authenticate you, refresh expiring sessions and protect your account, including reauthentication for sensitive actions and optional multi-factor authentication.</li>
           <li>Moderate the community: process reports, apply moderation decisions, handle appeals and enforce our rules.</li>
           <li>Send service communications and, where you opted in, marketing messages, and deliver artist updates you subscribed to.</li>
-          <li>Process subscriptions, collect payments and prevent fraud.</li>
+          <li>{subscriptions ? "Process subscriptions, collect payments and prevent fraud." : "Prevent fraud."}</li>
           <li>Run the promotions you create and measure their delivery.</li>
           <li>Comply with legal obligations and protect the rights, safety and property of our members and XPN social.</li>
         </ul>
@@ -101,7 +106,7 @@ export default function PrivacyPage() {
           </li>
           <li>
             <b>Service providers.</b> Vendors that host the Service, process media, deliver email, power Google
-            sign-in, process payments through Stripe, or send realtime notifications process information on our
+            sign-in,{subscriptions && " process payments through Stripe,"} or send realtime notifications process information on our
             behalf and only for those purposes.
           </li>
           <li>
@@ -172,7 +177,7 @@ export default function PrivacyPage() {
           When a deletion request is accepted, your session is revoked immediately and you are signed out. Your
           account then moves into cleanup, and you receive a deletion reference on the confirmation screen. We may
           retain limited records afterwards where required by law, to prevent fraud, to resolve disputes, or to
-          enforce our agreements — for example, billing records and moderation history.
+          enforce our agreements — for example, {subscriptions && "billing records and "}moderation history.
         </p>
       </LegalSection>
 
@@ -190,8 +195,8 @@ export default function PrivacyPage() {
         <p>
           The Service uses essential browser storage to function: your session data so you stay signed in, your
           theme preference (<code className="rounded bg-[var(--surface)] px-1.5 py-0.5 text-xs">xspann-theme</code>
-          ), the progress of a pending data export (<code className="rounded bg-[var(--surface)] px-1.5 py-0.5 text-xs">xpn-export-request:*</code>
-          ), and an in-flight billing checkout (<code className="rounded bg-[var(--surface)] px-1.5 py-0.5 text-xs">xpn-billing-checkout-attempt*</code>).
+          ), {subscriptions ? "the" : "and the"} progress of a pending data export (<code className="rounded bg-[var(--surface)] px-1.5 py-0.5 text-xs">xpn-export-request:*</code>
+          ){subscriptions && <>, and an in-flight billing checkout (<code className="rounded bg-[var(--surface)] px-1.5 py-0.5 text-xs">xpn-billing-checkout-attempt*</code>)</>}.
           These are used for essential functions and continuity, not for third-party advertising profiles.
         </p>
       </LegalSection>
@@ -206,7 +211,7 @@ export default function PrivacyPage() {
 
       <LegalSection title="Third-party services and links">
         <p>
-          The Service integrates with Google for sign-in, Stripe for payments, and other providers that support
+          The Service integrates with Google for sign-in{subscriptions && ", Stripe for payments,"} and other providers that support
           realtime delivery and the music catalog. Artist profiles and posts may also contain links to external
           sites, such as music or merchandise pages. Those third parties process information under their own
           privacy policies, which we encourage you to read.

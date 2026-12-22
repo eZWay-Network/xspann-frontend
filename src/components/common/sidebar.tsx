@@ -25,6 +25,7 @@ import {
   Wand2,
   X,
 } from "lucide-react";
+import { useSubscriptionsEnabled } from "@/hooks/use-subscriptions-enabled";
 import { Logo } from "@/components/common/logo";
 import { ActivityUnreadDot } from "@/components/activity/activity-unread-dot";
 import { InboxUnreadDot } from "@/components/messaging/inbox-unread-dot";
@@ -209,6 +210,7 @@ function MoreSheetContent({
   logout: () => void | Promise<void>;
   setTheme: (theme: "dark" | "light") => void;
 }) {
+  const subscriptions = useSubscriptionsEnabled();
   return (
     <SheetContent
       side="left"
@@ -257,16 +259,20 @@ function MoreSheetContent({
               label="General"
               href="/settings"
             />
-            <MorePanelRow
-              icon={<Sparkles size={19} />}
-              label="Pricing"
-              href="/pricing"
-            />
-            {authenticated && <MorePanelRow
-              icon={<Settings size={19} />}
-              label="Billing"
-              href="/settings/billing"
-            />}
+            {subscriptions && (
+              <MorePanelRow
+                icon={<Sparkles size={19} />}
+                label="Pricing"
+                href="/pricing"
+              />
+            )}
+            {subscriptions && authenticated && (
+              <MorePanelRow
+                icon={<Settings size={19} />}
+                label="Billing"
+                href="/settings/billing"
+              />
+            )}
             <div className="flex h-12 items-center justify-between rounded-md px-1 text-[16px] font-semibold">
               <span className="inline-flex items-center gap-3">
                 <Moon size={19} /> Dark mode

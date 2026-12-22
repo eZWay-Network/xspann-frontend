@@ -5550,7 +5550,7 @@
       {
         "group": "Billing",
         "title": "Plan catalog",
-        "description": "USD integer cents, monthly offers and capability limits. No provider price IDs or purchase URLs. Live sales are disabled until all paid benefits and the sales review are complete. Test mode remains available.",
+        "description": "USD integer cents, monthly offers and capability limits. No provider price IDs or purchase URLs. Live sales are disabled until all paid benefits and the sales review are complete. When GET /policies returns subscription_enabled=false, only free limits are returned. Checkout, change-plan, portal and resume return 503 while cancellation, status and existing access remain available.",
         "response": {
           "data": {
             "offers": [
@@ -10095,9 +10095,10 @@
       {
         "group": "Account safety",
         "title": "Read current policy versions",
-        "description": "Public policy URLs and version identifiers; accept required versions during signup. Marketing is optional. The pilot minimum age is 18. Rights confirmation is a declaration, not copyright clearance.",
+        "description": "Public policy URLs and version identifiers; accept required versions during signup. Only show subscription and payment interfaces when subscription_enabled is explicitly true. This flag does not grant capabilities or enable live sales. Marketing is optional. The pilot minimum age is 18. Rights confirmation is a declaration, not copyright clearance.",
         "response": {
           "data": {
+            "subscription_enabled": false,
             "minimum_age": 18,
             "policies": {
               "terms": {

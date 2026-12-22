@@ -8,7 +8,7 @@ import { getArtists } from "@/services/artists";
 import { getPlans } from "@/services/billing";
 import type { PlanOffer } from "@/types/api";
 
-export function LandingLiveContent() {
+export function LandingLiveContent({ subscriptions }: { subscriptions: boolean }) {
   const artists = useQuery({
     queryKey: ["landing-artists", "popular"],
     queryFn: () => getArtists({ sort: "popular", limit: 6 }),
@@ -17,6 +17,7 @@ export function LandingLiveContent() {
   const plans = useQuery({
     queryKey: ["plans"],
     queryFn: getPlans,
+    enabled: subscriptions,
     staleTime: 5 * 60_000,
   });
 
@@ -74,23 +75,25 @@ export function LandingLiveContent() {
         )}
       </section>
 
-      <section className="border-y border-[var(--line)] bg-[var(--panel)]">
-        <div className="mx-auto grid max-w-7xl gap-10 px-5 py-20 sm:px-8 sm:py-24 lg:grid-cols-[.85fr_1.15fr] lg:items-center">
-          <div>
-            <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-violet-500/12 text-[var(--royal)]"><BarChart3 size={21} /></span>
-            <p className="mt-5 text-sm font-bold uppercase tracking-[0.18em] text-[var(--royal)]">Artist workspace</p>
-            <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">Start simple. Add tools when you need them.</h2>
-            <p className="mt-4 max-w-xl text-base leading-7 text-[var(--muted)]">Build your artist profile and organize releases first. Available limits and advanced tools come from the current XPN plan catalog.</p>
-            {plans.data?.data.environment === "test" && <p className="mt-4 inline-flex rounded-full bg-amber-500/10 px-3 py-1.5 text-xs font-bold text-amber-400">Test plan catalog · live sales are not open</p>}
-            <Link href="/pricing" className="primary-button mt-7">Compare artist plans <ArrowRight size={16} /></Link>
+      {subscriptions && (
+        <section className="border-y border-[var(--line)] bg-[var(--panel)]">
+          <div className="mx-auto grid max-w-7xl gap-10 px-5 py-20 sm:px-8 sm:py-24 lg:grid-cols-[.85fr_1.15fr] lg:items-center">
+            <div>
+              <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-violet-500/12 text-[var(--royal)]"><BarChart3 size={21} /></span>
+              <p className="mt-5 text-sm font-bold uppercase tracking-[0.18em] text-[var(--royal)]">Artist workspace</p>
+              <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">Start simple. Add tools when you need them.</h2>
+              <p className="mt-4 max-w-xl text-base leading-7 text-[var(--muted)]">Build your artist profile and organize releases first. Available limits and advanced tools come from the current XPN plan catalog.</p>
+              {plans.data?.data.environment === "test" && <p className="mt-4 inline-flex rounded-full bg-amber-500/10 px-3 py-1.5 text-xs font-bold text-amber-400">Test plan catalog · live sales are not open</p>}
+              <Link href="/pricing" className="primary-button mt-7">Compare artist plans <ArrowRight size={16} /></Link>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {plans.isPending && Array.from({ length: 3 }, (_, index) => <div key={index} className="h-44 animate-pulse rounded-2xl bg-[var(--surface)]" />)}
+              {plans.data?.data.offers.map((offer) => <PlanSnapshot key={offer.code} offer={offer} />)}
+              {plans.isError && <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 text-sm text-[var(--muted)] sm:col-span-2">Current artist plan details are temporarily unavailable.</div>}
+            </div>
           </div>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {plans.isPending && Array.from({ length: 3 }, (_, index) => <div key={index} className="h-44 animate-pulse rounded-2xl bg-[var(--surface)]" />)}
-            {plans.data?.data.offers.map((offer) => <PlanSnapshot key={offer.code} offer={offer} />)}
-            {plans.isError && <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 text-sm text-[var(--muted)] sm:col-span-2">Current artist plan details are temporarily unavailable.</div>}
-          </div>
-        </div>
-      </section>
+        </section>
+      )}
     </>
   );
 }

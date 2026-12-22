@@ -1,16 +1,19 @@
 import type { Metadata } from "next";
+import { getSubscriptionsEnabled } from "@/lib/subscriptions.server";
 import Link from "next/link";
 import { LegalPage, LegalSection } from "@/components/legal/legal-page";
 
 export const metadata: Metadata = {
   title: "Terms of Service — XPN social",
   description:
-    "The rules that govern your use of XPN social, including accounts, content rights, plans, billing and moderation.",
+    "The rules that govern your use of XPN social, including accounts, content rights, artist tools and moderation.",
 };
 
-export default function TermsPage() {
+export default async function TermsPage() {
+  const subscriptions = await getSubscriptionsEnabled();
   return (
     <LegalPage
+      subscriptions={subscriptions}
       eyebrow="Legal"
       title="Terms of Service"
       updated="December 3, 2026"
@@ -58,8 +61,7 @@ export default function TermsPage() {
           </li>
           <li>
             <b>Restricted accounts.</b> Accounts under moderation review may receive restricted access. In that
-            state you can still reach recovery, privacy tools, your own moderation decisions and appeals, and
-            permitted billing controls.
+            state you can still reach recovery, privacy tools, your own moderation decisions and appeals{subscriptions && ", and permitted billing controls"}.
           </li>
         </ul>
       </LegalSection>
@@ -132,8 +134,7 @@ export default function TermsPage() {
           </li>
           <li>
             <b>Releases.</b> You can publish videos immediately or keep them as private drafts in your workspace.
-            Drafts, scheduled releases and certain advanced tools depend on your current plan; if your plan changes,
-            content already published stays as it is.
+            If access to advanced tools changes, content already published stays as it is.
           </li>
           <li>
             <b>Scheduling.</b> Where scheduling is available, you pick a future time and time zone. At the due time
@@ -147,50 +148,66 @@ export default function TermsPage() {
         </ul>
       </LegalSection>
 
-      <LegalSection title="7. Plans, billing and renewals">
-        <ul className="list-disc space-y-2 pl-5">
-          <li>
-            <b>Free and paid plans.</b> XPN is free to join. Paid artist plans unlock higher limits and advanced
-            tools, described on the <Link href="/pricing">Plans page</Link> and in your workspace. Features and
-            limits come from the current plan catalog and may change as plans evolve.
-          </li>
-          <li>
-            <b>Payments.</b> Paid plans are purchased through secure checkout powered by Stripe. Prices, currency,
-            included features and offer terms are shown before you confirm, and the exact offer version is
-            re-checked when checkout begins.
-          </li>
-          <li>
-            <b>Renewal.</b> Paid plans renew automatically at the end of each billing cycle at the then-current
-            price until you cancel. You can cancel renewal or resume a cancelled plan in{" "}
-            <Link href="/settings/billing">Settings → Billing</Link>, where receipts and invoices are also
-            available.
-          </li>
-          <li>
-            <b>Upgrades and downgrades.</b> Upgrades take effect after verified payment and charge the prorated
-            difference. Downgrades take effect at the end of your current billing cycle, so your billing cycle stays
-            the same and lower limits apply from the next renewal.
-          </li>
-          <li>
-            <b>No refunds except where required.</b> Unless applicable law says otherwise, fees already paid are
-            non-refundable and cancellation stops future renewals rather than the current period.
-          </li>
-          <li>
-            <b>Test and staged environments.</b> Checkout availability and live sales can be disabled by
-            configuration; in that case the catalog is shown for review without taking payment.
-          </li>
-        </ul>
-      </LegalSection>
+      {subscriptions ? (
+        <LegalSection title="7. Plans, billing and renewals">
+          <ul className="list-disc space-y-2 pl-5">
+            <li>
+              <b>Free and paid plans.</b> XPN is free to join. Paid artist plans unlock higher limits and advanced
+              tools, described on the <Link href="/pricing">Plans page</Link> and in your workspace. Features and
+              limits come from the current plan catalog and may change as plans evolve.
+            </li>
+            <li>
+              <b>Payments.</b> Paid plans are purchased through secure checkout powered by Stripe. Prices, currency,
+              included features and offer terms are shown before you confirm, and the exact offer version is
+              re-checked when checkout begins.
+            </li>
+            <li>
+              <b>Renewal.</b> Paid plans renew automatically at the end of each billing cycle at the then-current
+              price until you cancel. You can cancel renewal or resume a cancelled plan in{" "}
+              <Link href="/settings/billing">Settings → Billing</Link>, where receipts and invoices are also
+              available.
+            </li>
+            <li>
+              <b>Upgrades and downgrades.</b> Upgrades take effect after verified payment and charge the prorated
+              difference. Downgrades take effect at the end of your current billing cycle, so your billing cycle stays
+              the same and lower limits apply from the next renewal.
+            </li>
+            <li>
+              <b>No refunds except where required.</b> Unless applicable law says otherwise, fees already paid are
+              non-refundable and cancellation stops future renewals rather than the current period.
+            </li>
+            <li>
+              <b>Test and staged environments.</b> Checkout availability and live sales can be disabled by
+              configuration; in that case the catalog is shown for review without taking payment.
+            </li>
+          </ul>
+        </LegalSection>
+      ) : (
+        <LegalSection title="7. Artist tools and limits">
+          <p>
+            Your workspace shows which tools you can use and how many links and playlists you can add.
+            Available tools and limits may change over time.
+          </p>
+        </LegalSection>
+      )}
 
       <LegalSection title="8. Promotions and advertising">
-        <p>
-          Artists may create promotional campaigns to distribute eligible public releases through Sponsored and
-          Discover placements. Campaign drafts do not reserve credit or inventory; a placement is only secured
-          after the offer is accepted, the schedule is confirmed and review passes. When you create a campaign you
-          accept the displayed offer terms and declare that you hold the advertising rights for the content you
-          promote — this declaration is separate from your upload rights. We may reject or replace a placement that
-          fails review, runs out of inventory or becomes ineligible, and we will show what happened in your
-          workspace.
-        </p>
+        {subscriptions ? (
+          <p>
+            Artists may create promotional campaigns to distribute eligible public releases through Sponsored and
+            Discover placements. Campaign drafts do not reserve credit or inventory; a placement is only secured
+            after the offer is accepted, the schedule is confirmed and review passes. When you create a campaign you
+            accept the displayed offer terms and declare that you hold the advertising rights for the content you
+            promote — this declaration is separate from your upload rights. We may reject or replace a placement that
+            fails review, runs out of inventory or becomes ineligible, and we will show what happened in your
+            workspace.
+          </p>
+        ) : (
+          <p>
+            You must have the rights to any content you promote. We may reject or remove
+            promotional content that fails review or becomes ineligible.
+          </p>
+        )}
       </LegalSection>
 
       <LegalSection title="9. Termination and account deletion">
@@ -204,7 +221,7 @@ export default function TermsPage() {
         <p>
           We may suspend or terminate accounts that violate these Terms, the Community Guidelines or applicable law,
           or that create risk for other members. Where your account is restricted, we will make your own moderation
-          decisions, appeals, privacy tools and permitted billing controls available so you can respond.
+          decisions, appeals{subscriptions && ", permitted billing controls"} and privacy tools available so you can respond.
         </p>
       </LegalSection>
 
@@ -219,7 +236,7 @@ export default function TermsPage() {
           To the extent permitted by law, XPN social will not be liable for indirect, incidental, special,
           consequential or punitive damages, or for loss of data, profits, goodwill or business opportunity arising
           from your use of the Service. Our total liability for any claim relating to the Service is limited to the
-          amount you paid us in the twelve months before the claim arose, or one hundred US dollars, whichever is
+          amount we received from you in the twelve months before the claim arose, or one hundred US dollars, whichever is
           greater. Nothing in these Terms limits liability that cannot be limited by law.
         </p>
       </LegalSection>
@@ -238,8 +255,7 @@ export default function TermsPage() {
             <b>No waiver.</b> Our failure to enforce a provision is not a waiver of our right to do so later.
           </li>
           <li>
-            <b>Entire agreement.</b> These Terms, together with the policies you accepted at signup and any plan
-            terms shown at checkout, form the agreement between you and XPN social about the Service.
+            <b>Entire agreement.</b> These Terms, together with the policies you accepted at signup{subscriptions && " and any plan terms shown at checkout"}, form the agreement between you and XPN social about the Service.
           </li>
         </ul>
       </LegalSection>

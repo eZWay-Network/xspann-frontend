@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Download, LoaderCircle, Mail, ReceiptText, ShieldCheck, Trash2 } from "lucide-react";
+import { useSubscriptionsEnabled } from "@/hooks/use-subscriptions-enabled";
 import { GoogleSignIn } from "@/components/forms/google-sign-in";
 import { useAuth } from "@/components/common/auth-provider";
 import { useTheme } from "@/components/common/theme-provider";
@@ -14,6 +15,7 @@ import { cx } from "@/lib/format";
 type ReauthMethod = "password" | "google";
 
 export function DeletionSettingsPage({ googleClientId }: { googleClientId: string }) {
+  const subscriptions = useSubscriptionsEnabled();
   const { theme } = useTheme();
   const { token, user, logout } = useAuth();
   const router = useRouter();
@@ -76,7 +78,7 @@ export function DeletionSettingsPage({ googleClientId }: { googleClientId: strin
 
         <section className={cx("mt-7 rounded-2xl border p-6", panelClass)}>
           <h2 className="text-lg font-semibold">Before you delete</h2>
-          <div className="mt-4 grid gap-3 sm:grid-cols-3">
+          <div className={cx("mt-4 grid gap-3", subscriptions ? "sm:grid-cols-3" : "sm:grid-cols-2")}>
             <PreDeleteCard
               icon={<Download size={18} />}
               title="Export your data"
@@ -85,14 +87,16 @@ export function DeletionSettingsPage({ googleClientId }: { googleClientId: strin
               linkLabel="Go to export"
               mutedClass={mutedClass}
             />
-            <PreDeleteCard
-              icon={<ReceiptText size={18} />}
-              title="Stop renewals"
-              body="Cancel an active paid plan first. Deletion does not issue refunds."
-              href="/settings/billing"
-              linkLabel="Manage billing"
-              mutedClass={mutedClass}
-            />
+            {subscriptions && (
+              <PreDeleteCard
+                icon={<ReceiptText size={18} />}
+                title="Stop renewals"
+                body="Cancel an active paid plan first. Deletion does not issue refunds."
+                href="/settings/billing"
+                linkLabel="Manage billing"
+                mutedClass={mutedClass}
+              />
+            )}
             <PreDeleteCard
               icon={<ShieldCheck size={18} />}
               title="See what we keep"

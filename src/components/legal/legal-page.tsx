@@ -8,12 +8,14 @@ const legalLinks = [
 ];
 
 export function LegalPage({
+  subscriptions,
   eyebrow,
   title,
   updated,
   intro,
   children,
 }: {
+  subscriptions: boolean;
   eyebrow: string;
   title: string;
   updated: string;
@@ -22,7 +24,7 @@ export function LegalPage({
 }) {
   return (
     <main className="min-h-dvh bg-[var(--background)] text-[var(--foreground)]">
-      <LandingHeader />
+      <LandingHeader subscriptions={subscriptions} />
       <article className="mx-auto w-full max-w-3xl px-5 py-12 sm:px-8">
         <p className="text-sm font-semibold text-[var(--royal)]">{eyebrow}</p>
         <h1 className="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h1>
@@ -50,7 +52,7 @@ export function LegalPage({
           <nav aria-label="Footer" className="flex flex-wrap gap-5">
             <Link href="/feed">Explore</Link>
             <Link href="/artists">Artists</Link>
-            <Link href="/pricing">Plans</Link>
+            {subscriptions && <Link href="/pricing">Plans</Link>}
             <Link href="/privacy">Privacy</Link>
             <Link href="/terms">Terms</Link>
             <Link href="/settings/deletion">Account deletion</Link>

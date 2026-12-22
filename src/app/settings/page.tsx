@@ -2,6 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import Link from "next/link";
+import { useSubscriptionsEnabled } from "@/hooks/use-subscriptions-enabled";
 import { AppShell } from "@/components/common/app-shell";
 import { ProtectedRoute } from "@/components/common/protected-route";
 import { useAuth } from "@/components/common/auth-provider";
@@ -27,6 +28,7 @@ export default function SettingsPage() {
 }
 
 function SettingsContent() {
+  const subscriptions = useSubscriptionsEnabled();
   const { theme } = useTheme();
   const { token, user, refreshUser } = useAuth();
   const queryClient = useQueryClient();
@@ -175,10 +177,10 @@ function SettingsContent() {
           </section>
 
           <section className={cx("border-b py-6", rowBorderClass)}>
-            <h2 className="mb-4 text-lg font-semibold">Privacy and billing</h2>
+            <h2 className="mb-4 text-lg font-semibold">{subscriptions ? "Privacy and billing" : "Account privacy"}</h2>
             <div className="grid gap-3 sm:grid-cols-2">
               <Link href="/settings/privacy" className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-4 transition hover:border-violet-500/30"><p className="font-bold">Privacy & communication</p><p className={cx("mt-1 text-sm", mutedClass)}>Policies, preferences, data export and deletion.</p></Link>
-              <Link href="/settings/billing" className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-4 transition hover:border-violet-500/30"><p className="font-bold">Subscription & invoices</p><p className={cx("mt-1 text-sm", mutedClass)}>Plan status, receipts and renewal controls.</p></Link>
+              {subscriptions && <Link href="/settings/billing" className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-4 transition hover:border-violet-500/30"><p className="font-bold">Subscription & invoices</p><p className={cx("mt-1 text-sm", mutedClass)}>Plan status, receipts and renewal controls.</p></Link>}
               <Link href="/settings/delete-account" className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-4 transition hover:border-violet-500/30"><p className="font-bold">Delete account</p><p className={cx("mt-1 text-sm", mutedClass)}>Export first, then permanently remove your account.</p></Link>
             </div>
           </section>

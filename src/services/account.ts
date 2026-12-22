@@ -1,7 +1,7 @@
 import type { PolicyCatalog, SingleResponse } from "@/types/api";
 import { apiDownload, apiRequest } from "./api";
 
-export const getPolicies = () => apiRequest<SingleResponse<PolicyCatalog>>("/policies");
+export const getPolicies = () => apiRequest<SingleResponse<PolicyCatalog>>("/policies", { cache: "no-store" });
 export const acceptPolicies = (acceptedPolicies: Record<string, string>, token: string) => apiRequest<SingleResponse<{ message: string }>>("/me/policy-acceptances", { method: "POST", token, body: JSON.stringify({ accepted_policies: acceptedPolicies }) });
 export type ReauthenticationCredentials = { password?: string; google_token?: string; mfa_code?: string };
 export const reauthenticate = (purpose: "export_data" | "delete_account", credentials: ReauthenticationCredentials, token: string) => apiRequest<SingleResponse<{ proof: string; purpose: string; expires_at: string; staff_access_expires_at: string | null }>>("/auth/reauthenticate", { method: "POST", token, body: JSON.stringify({ purpose, ...credentials }) });

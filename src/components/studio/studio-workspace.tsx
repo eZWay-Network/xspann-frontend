@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { FormEvent, useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { BarChart3, CalendarClock, Camera, CheckCircle2, ExternalLink, FolderPlus, Globe2, GripVertical, Link2, ListMusic, LoaderCircle, Lock, MapPin, Megaphone, Music2, Pencil, Plus, Rocket, Settings2, Trash2, Users, X } from "lucide-react";
+import { useSubscriptionsEnabled } from "@/hooks/use-subscriptions-enabled";
 import { useAuth } from "@/components/common/auth-provider";
 import { XpnLoader } from "@/components/common/xpn-loader";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -27,10 +28,11 @@ const tabs: Array<{ id: Tab; label: string; icon: React.ComponentType<{ size?: n
 ];
 
 export function StudioWorkspace() {
+  const subscriptions = useSubscriptionsEnabled();
   const { token, user } = useAuth();
   const search = useSearchParams();
   const initialReleaseId = Number(search.get("release"));
-  const [tab, setTab] = useState<Tab>(() => initialReleaseId > 0 ? "releases" : "overview");
+  const [requestedTab, setTab] = useState<Tab>(() => initialReleaseId > 0 ? "releases" : "overview");
   const [createdArtist, setCreatedArtist] = useState<Artist | null>(null);
   const artistQuery = useQuery({ queryKey: ["my-artist", user?.id], enabled: Boolean(token), queryFn: async () => { try { return (await getMyArtist(token!)).data; } catch (error) { if (error instanceof ApiError && error.status === 404) return null; throw error; } } });
   const entitlements = useQuery({ queryKey: ["entitlements", user?.id], enabled: Boolean(token), queryFn: () => getEntitlements(token!), refetchOnWindowFocus: true });
@@ -51,28 +53,37 @@ export function StudioWorkspace() {
   const artist = artistQuery.data;
   const capabilities = entitlements.data?.data.capabilities ?? (entitlements.isError ? artist.capabilities : undefined) ?? FREE_ARTIST_CAPABILITIES;
   const playlistUsage = entitlements.data?.data.usage?.playlists;
+  const visibleTabs = tabs.filter(({ id }) => {
+    if (id === "promotions") return subscriptions;
+    if (id === "announcements") return subscriptions || capabilities.fan_announcements > 0 || artist.has_announcements;
+    return true;
+  });
+  const tab = visibleTabs.some(({ id }) => id === requestedTab) ? requestedTab : "overview";
 
   return <section className="page-content modern-scrollbar h-full overflow-y-auto px-5 sm:px-8"><div className="mx-auto max-w-7xl">
-    <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between"><div><p className="text-sm font-semibold text-[var(--royal)]">Artist workspace</p><h1 className="mt-1 text-3xl font-semibold tracking-tight">Welcome back, {artist.stage_name}</h1><p className="mt-2 text-sm text-[var(--muted)]">Manage your identity, releases and fan relationships in one place.</p></div><div className="flex items-center gap-3"><span className="rounded-full bg-violet-500/10 px-3 py-1.5 text-xs font-bold uppercase text-[var(--royal)]">{entitlements.data?.data.effective_plan ?? artist.capabilities?.plan ?? "free"}</span><Link href={`/artists/${artist.slug}`} className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--royal)]">View public page <ExternalLink size={15} /></Link></div></div>
-    <div className="mt-7 flex gap-2 overflow-x-auto rounded-2xl border border-[var(--line)] bg-[var(--panel)] p-2 no-scrollbar">{tabs.map((item) => <button key={item.id} onClick={() => setTab(item.id)} className={`inline-flex h-10 shrink-0 items-center gap-2 rounded-xl px-3.5 text-sm font-semibold transition ${tab === item.id ? "bg-violet-600 text-white" : "text-[var(--muted)] hover:bg-[var(--surface)] hover:text-[var(--foreground)]"}`}><item.icon size={16} />{item.label}</button>)}</div>
+    <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between"><div><p className="text-sm font-semibold text-[var(--royal)]">Artist workspace</p><h1 className="mt-1 text-3xl font-semibold tracking-tight">Welcome back, {artist.stage_name}</h1><p className="mt-2 text-sm text-[var(--muted)]">Manage your identity, releases and fan relationships in one place.</p></div><div className="flex items-center gap-3">{subscriptions && <span className="rounded-full bg-violet-500/10 px-3 py-1.5 text-xs font-bold uppercase text-[var(--royal)]">{capabilities.plan.replaceAll("_", " ")}</span>}<Link href={`/artists/${artist.slug}`} className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--royal)]">View public page <ExternalLink size={15} /></Link></div></div>
+    <div className="mt-7 flex gap-2 overflow-x-auto rounded-2xl border border-[var(--line)] bg-[var(--panel)] p-2 no-scrollbar">{visibleTabs.map((item) => <button key={item.id} onClick={() => setTab(item.id)} className={`inline-flex h-10 shrink-0 items-center gap-2 rounded-xl px-3.5 text-sm font-semibold transition ${tab === item.id ? "bg-violet-600 text-white" : "text-[var(--muted)] hover:bg-[var(--surface)] hover:text-[var(--foreground)]"}`}><item.icon size={16} />{item.label}</button>)}</div>
     <div className="mt-6">{tab === "overview" && <Overview artist={artist} token={token!} />}{tab === "profile" && <ProfileEditor artist={artist} token={token!} userId={user!.id} capabilities={capabilities} />}{tab === "releases" && <ReleasesPanel token={token!} userId={user!.id} username={user?.username} canSchedule={capabilities.release_scheduling} initialSelectedId={initialReleaseId > 0 ? initialReleaseId : undefined} />}{tab === "playlists" && <PlaylistsPanel token={token!} userId={user!.id} limit={capabilities.playlists} reportedUsage={playlistUsage} />}{tab === "announcements" && <AnnouncementsPanel token={token!} userId={user!.id} enabled={capabilities.fan_announcements > 0} />}{tab === "promotions" && <PromotionsPanel token={token!} userId={user!.id} />}</div>
   </div></section>;
 }
 
 function Overview({ artist, token }: { artist: Artist; token: string }) {
+  const subscriptions = useSubscriptionsEnabled();
   const analytics = useQuery({ queryKey: ["artist-analytics", artist.id], queryFn: () => getArtistAnalytics(token) });
   const fans = useQuery({ queryKey: ["artist-fans", artist.id], queryFn: () => getFanSummary(token) });
   const totals = analytics.data?.data.totals ?? {};
-  const cards = [{ label: "Followers", value: fans.data?.data.followers_count ?? artist.followers_count, icon: Users }, { label: "Views", value: totals.views ?? 0, icon: BarChart3 }, { label: "Published videos", value: totals.videos ?? 0, icon: Music2 }, { label: "Update subscribers", value: fans.data?.data.announcement_subscribers_count ?? 0, icon: Megaphone }];
+  const cards = [{ label: "Followers", value: fans.data?.data.followers_count ?? artist.followers_count, icon: Users }, { label: "Views", value: totals.views ?? 0, icon: BarChart3 }, { label: "Published videos", value: totals.videos ?? 0, icon: Music2 }, { label: "Fan update audience", value: fans.data?.data.announcement_subscribers_count ?? 0, icon: Megaphone }];
   const metric = analytics.data?.data.metrics?.find((item) => item.key === "views") ?? { key: "views", label: "Recorded views" };
   const series = analytics.data ? buildUtcDailySeries(analytics.data.data.daily, analytics.data.data.data_since) : [];
+  const showPerformance = subscriptions || analytics.data?.data.trends_available;
   const maximum = Math.max(1, ...series.map((day) => Number(day.point?.[metric.key] ?? 0)));
-  return <><div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{cards.map((card) => <div key={card.label} className="rounded-2xl border border-[var(--line)] bg-[var(--panel)] p-5"><span className="grid h-10 w-10 place-items-center rounded-xl bg-violet-500/10 text-[var(--royal)]"><card.icon size={19} /></span><p className="mt-5 text-3xl font-semibold">{card.value.toLocaleString()}</p><p className="mt-1 text-sm text-[var(--muted)]">{card.label}</p></div>)}</div><div className="mt-5 grid gap-5 lg:grid-cols-[1fr_360px]"><section className="rounded-2xl border border-[var(--line)] bg-[var(--panel)] p-6"><div className="flex flex-wrap items-baseline justify-between gap-2"><div><h2 className="text-lg font-semibold">Performance</h2><p className="mt-1 text-xs text-[var(--muted)]">{metric.label} · cumulative UTC snapshots</p></div>{analytics.data?.data.data_since && <p className="text-xs text-[var(--muted)]">Collected since {new Date(analytics.data.data.data_since).toLocaleDateString()}</p>}</div>{analytics.data?.data.trends_available ? <div className="mt-6 flex h-48 items-end gap-1" aria-label={`${metric.label} for the last ${series.length} UTC days`}>{series.map((day) => <div key={day.date} title={`${day.date}: ${day.point ? Number(day.point[metric.key] ?? 0).toLocaleString() : "No data"}`} className="flex h-full min-w-1 flex-1 items-end">{day.point && <span style={{ height: `${Math.max(3, Number(day.point[metric.key] ?? 0) / maximum * 100)}%` }} className="block w-full rounded-t bg-violet-500/70" />}</div>)}</div> : <div className="mt-5 rounded-xl bg-[var(--surface)] p-6 text-sm text-[var(--muted)]">30-day trends become available with Artist Starter. Current totals remain visible above.</div>}</section><section className="rounded-2xl border border-[var(--line)] bg-[var(--panel)] p-6"><h2 className="text-lg font-semibold">Profile readiness</h2><div className="mt-5 space-y-4"><Readiness done={Boolean(artist.image_url)} label="Artist image" /><Readiness done={Boolean(artist.bio)} label="Artist bio" /><Readiness done={artist.genres.length > 0} label="Genre selected" /><Readiness done={artist.links.length > 0} label="External link" /></div></section></div></>;
+  return <><div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{cards.map((card) => <div key={card.label} className="rounded-2xl border border-[var(--line)] bg-[var(--panel)] p-5"><span className="grid h-10 w-10 place-items-center rounded-xl bg-violet-500/10 text-[var(--royal)]"><card.icon size={19} /></span><p className="mt-5 text-3xl font-semibold">{card.value.toLocaleString()}</p><p className="mt-1 text-sm text-[var(--muted)]">{card.label}</p></div>)}</div><div className={showPerformance ? "mt-5 grid gap-5 lg:grid-cols-[1fr_360px]" : "mt-5"}>{showPerformance && <section className="rounded-2xl border border-[var(--line)] bg-[var(--panel)] p-6"><div className="flex flex-wrap items-baseline justify-between gap-2"><div><h2 className="text-lg font-semibold">Performance</h2><p className="mt-1 text-xs text-[var(--muted)]">{metric.label} · cumulative UTC snapshots</p></div>{analytics.data?.data.data_since && <p className="text-xs text-[var(--muted)]">Collected since {new Date(analytics.data.data.data_since).toLocaleDateString()}</p>}</div>{analytics.data?.data.trends_available ? <div className="mt-6 flex h-48 items-end gap-1" aria-label={`${metric.label} for the last ${series.length} UTC days`}>{series.map((day) => <div key={day.date} title={`${day.date}: ${day.point ? Number(day.point[metric.key] ?? 0).toLocaleString() : "No data"}`} className="flex h-full min-w-1 flex-1 items-end">{day.point && <span style={{ height: `${Math.max(3, Number(day.point[metric.key] ?? 0) / maximum * 100)}%` }} className="block w-full rounded-t bg-violet-500/70" />}</div>)}</div> : <div className="mt-5 rounded-xl bg-[var(--surface)] p-6 text-sm text-[var(--muted)]">30-day trends become available with Artist Starter. Current totals remain visible above.</div>}</section>}<section className="rounded-2xl border border-[var(--line)] bg-[var(--panel)] p-6"><h2 className="text-lg font-semibold">Profile readiness</h2><div className={showPerformance ? "mt-5 space-y-4" : "mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4"}><Readiness done={Boolean(artist.image_url)} label="Artist image" /><Readiness done={Boolean(artist.bio)} label="Artist bio" /><Readiness done={artist.genres.length > 0} label="Genre selected" /><Readiness done={artist.links.length > 0} label="External link" /></div></section></div></>;
 }
 
 function Readiness({ done, label }: { done: boolean; label: string }) { return <div className="flex items-center gap-3 text-sm"><CheckCircle2 size={18} className={done ? "text-emerald-400" : "text-[var(--muted)]"} /><span className={done ? "" : "text-[var(--muted)]"}>{label}</span></div>; }
 
 function ProfileEditor({ artist, token, userId, capabilities, onCreated }: { artist: Artist | null; token: string; userId: number; capabilities: ArtistCapabilities; onCreated?: (artist: Artist) => void }) {
+  const subscriptions = useSubscriptionsEnabled();
   const client = useQueryClient();
   const taxonomy = useQuery({ queryKey: ["artist-taxonomy"], queryFn: getArtistTaxonomy });
   const ownedVideos = useQuery({ queryKey: ["my-videos", userId, "featured-release"], enabled: Boolean(artist), queryFn: () => getMyVideos(token, 50) });
@@ -116,7 +127,7 @@ function ProfileEditor({ artist, token, userId, capabilities, onCreated }: { art
     setStatus("");
     setFieldErrors({});
     if (linksDirty && linksOverLimit) {
-      setStatus(`Your current plan allows ${capabilities.links} ${capabilities.links === 1 ? "link" : "links"}. Remove extras before saving a links change.`);
+      setStatus(`You can save up to ${capabilities.links} ${capabilities.links === 1 ? "link" : "links"}. Remove extras before saving a links change.`);
       return;
     }
     mutation.mutate();
@@ -208,7 +219,7 @@ function ProfileEditor({ artist, token, userId, capabilities, onCreated }: { art
                     <option value={0}>No featured release</option>
                     {ownedVideos.data?.data.filter((video) => video.status === "published" && video.visibility === "public" && video.moderation_status === "approved").map((video) => <option key={video.id} value={video.id}>{video.caption || `Video #${video.id}`}</option>)}
                   </select>
-                  {!capabilities.featured_release && <p className="mt-2 text-xs text-amber-300">Your saved selection is retained but hidden on this plan. <Link href="/pricing" className="font-bold underline">Update plan</Link></p>}
+                  {!capabilities.featured_release && <p className="mt-2 text-xs text-amber-300">Your selection is saved but hidden from your public profile. {subscriptions && <Link href="/pricing" className="font-bold underline">Update plan</Link>}</p>}
                 </StudioField>
               )}
               <label className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-[var(--line)] bg-[var(--surface)] p-3.5">
@@ -228,7 +239,7 @@ function ProfileEditor({ artist, token, userId, capabilities, onCreated }: { art
         {artist && (
           <section className="rounded-2xl border border-[var(--line)] bg-[var(--panel)] p-5 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-3"><ProfileSectionHeading icon={Link2} title="Links" description="Connect fans to your music and official channels." /><span className="text-xs font-semibold text-[var(--muted)]">{links.length}/{capabilities.links}</span></div>
-            {linksOverLimit && <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-amber-500/10 p-3 text-xs text-amber-300"><span>These saved links exceed your current plan limit. Remove extras before editing links.</span><Link href="/pricing" className="font-bold underline">Update plan</Link></div>}
+            {linksOverLimit && <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-amber-500/10 p-3 text-xs text-amber-300"><span>You have more saved links than the current limit. Remove extras before editing links.</span>{subscriptions && <Link href="/pricing" className="font-bold underline">Update plan</Link>}</div>}
             <div className="mt-4 space-y-3">
               {links.map((link, index) => (
                 <div key={index} className="grid gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] p-3 sm:grid-cols-[120px_130px_1fr_40px]">
@@ -262,6 +273,7 @@ function ArtistCreated({ artist, onOpenWorkspace }: { artist: Artist; onOpenWork
 }
 
 function PlaylistsPanel({ token, userId, limit, reportedUsage }: { token: string; userId: number; limit: number; reportedUsage?: number }) {
+  const subscriptions = useSubscriptionsEnabled();
   const client = useQueryClient();
   const query = useQuery({ queryKey: ["my-playlists", userId], queryFn: () => getMyPlaylists(token) });
   const taxonomy = useQuery({ queryKey: ["artist-taxonomy"], queryFn: getArtistTaxonomy, staleTime: 60 * 60_000 });
@@ -310,7 +322,7 @@ function PlaylistsPanel({ token, userId, limit, reportedUsage }: { token: string
           <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-violet-600 text-white shadow-[0_10px_24px_rgba(124,58,237,.24)]"><ListMusic size={23} /></span>
           <div><p className="text-xs font-bold uppercase tracking-[.16em] text-[var(--royal)]">Your catalog</p><h2 className="mt-1 text-2xl font-semibold">Playlists</h2><p className="mt-1 text-sm text-[var(--muted)]">Curate releases into collections your fans can explore.</p></div>
         </div>
-        {limitReached ? <Link href="/pricing" className="primary-button shrink-0">Upgrade plan <ExternalLink size={14} /></Link> : <button type="button" disabled={query.isPending} onClick={() => { setError(""); setCreateOpen(true); }} className="primary-button shrink-0"><Plus size={16} /> New playlist</button>}
+        {limitReached ? subscriptions && <Link href="/pricing" className="primary-button shrink-0">Upgrade plan <ExternalLink size={14} /></Link> : <button type="button" disabled={query.isPending} onClick={() => { setError(""); setCreateOpen(true); }} className="primary-button shrink-0"><Plus size={16} /> New playlist</button>}
       </div>
 
       <div className="p-5 sm:p-7">
@@ -322,7 +334,7 @@ function PlaylistsPanel({ token, userId, limit, reportedUsage }: { token: string
           <span className="justify-self-start rounded-full bg-[var(--surface)] px-3 py-1.5 text-xs font-semibold text-[var(--muted)] sm:justify-self-end">{Math.max(0, limit - playlistCount)} available</span>
         </div>
 
-        {limitReached && <div role="status" className="mb-5 flex items-start gap-3 rounded-2xl border border-amber-500/20 bg-amber-500/10 p-4"><Rocket size={18} className="mt-0.5 shrink-0 text-amber-400" /><div><p className="font-semibold text-amber-300">Playlist limit reached</p><p className="mt-1 text-sm leading-6 text-[var(--muted)]">Your existing playlists remain available. Upgrade your plan or remove one before creating another.</p></div></div>}
+        {limitReached && <div role="status" className="mb-5 flex items-start gap-3 rounded-2xl border border-amber-500/20 bg-amber-500/10 p-4"><Rocket size={18} className="mt-0.5 shrink-0 text-amber-400" /><div><p className="font-semibold text-amber-300">Playlist limit reached</p><p className="mt-1 text-sm leading-6 text-[var(--muted)]">Your existing playlists remain available. {subscriptions ? "Upgrade your plan or remove one before creating another." : "Remove a playlist to make room for a new one."}</p></div></div>}
         {error && <InlineError message={error} />}
         {query.isPending && <div className="grid min-h-52 place-items-center"><XpnLoader compact label="Loading playlists…" /></div>}
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">{query.data?.data.map((playlist) => <PlaylistSummaryCard key={playlist.id} playlist={playlist} selected={selectedId === playlist.id} onEdit={() => setSelectedId(selectedId === playlist.id ? null : playlist.id)} onDelete={() => void remove(playlist)} />)}</div>
@@ -391,6 +403,7 @@ function PlaylistEditor({ id, token, userId, categories, genres, onClose }: { id
 }
 
 function PlaylistEditorForm({ playlist, availableVideos, token, userId, categories, genres, onClose, onReload }: { playlist: ArtistPlaylist; availableVideos: Video[]; token: string; userId: number; categories: string[]; genres: Array<{ id: number; name: string }>; onClose: () => void; onReload: () => void }) {
+  const subscriptions = useSubscriptionsEnabled();
   const client = useQueryClient();
   const [draft, setDraft] = useState({ title: playlist.title, description: playlist.description ?? "", category: playlist.category, visibility: playlist.visibility, genre_id: playlist.genre_id });
   const [videoIds, setVideoIds] = useState(playlist.items?.map((item) => item.video_id) ?? playlist.videos?.map((video) => video.id) ?? []);
@@ -473,7 +486,7 @@ function PlaylistEditorForm({ playlist, availableVideos, token, userId, categori
         <button type="button" onClick={onClose} aria-label="Close playlist editor" className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-[var(--muted)] transition hover:bg-violet-500/10 hover:text-[var(--foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"><X size={18} /></button>
       </div>
 
-      {playlist.read_only && <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-amber-500/10 p-3 text-sm text-amber-400"><span>This playlist is read-only because the current plan limit is exceeded. You can still delete it from the list above.</span><Link href="/pricing" className="font-bold underline underline-offset-4">Upgrade plan</Link></div>}
+      {playlist.read_only && <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-amber-500/10 p-3 text-sm text-amber-400"><span>This playlist is read-only because you’re over the playlist limit. You can still delete it from the list above.</span>{subscriptions && <Link href="/pricing" className="font-bold underline underline-offset-4">Upgrade plan</Link>}</div>}
 
       <div className="mt-5 grid gap-3 sm:grid-cols-2">
         <StudioField label="Title"><input disabled={playlist.read_only} required maxLength={120} value={draft.title} onChange={(event) => setDraft({ ...draft, title: event.target.value })} className="studio-input" /></StudioField>

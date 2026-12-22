@@ -1,5 +1,6 @@
 "use client";
 
+import { useSubscriptionsEnabled } from "@/hooks/use-subscriptions-enabled";
 import Link from "next/link";
 import { FormEvent, useState } from "react";
 import {
@@ -33,6 +34,7 @@ export function AnnouncementsPanel({
   userId: number;
   enabled: boolean;
 }) {
+  const subscriptions = useSubscriptionsEnabled();
   const client = useQueryClient();
   const [draft, setDraft] = useState({ title: "", body: "", video_id: 0 });
   const [error, setError] = useState("");
@@ -45,6 +47,7 @@ export function AnnouncementsPanel({
   });
   const videos = useQuery({
     queryKey: ["my-videos", userId, "announcement"],
+    enabled,
     queryFn: () => getMyVideos(token, 100),
   });
   const eligibleVideos =
@@ -94,7 +97,7 @@ export function AnnouncementsPanel({
             recipients. Audience details remain aggregate.
           </p>
         </div>
-        {!enabled && (
+        {!enabled && subscriptions && (
           <Link
             href="/pricing"
             className="text-sm font-bold text-[var(--royal)]"
@@ -105,67 +108,68 @@ export function AnnouncementsPanel({
       </div>
       {!enabled && (
         <div className="mt-5 rounded-xl bg-amber-500/10 p-4 text-sm text-amber-300">
-          History and draft deletion remain available after downgrade. Creating,
-          editing and sending require current eligibility.
+          You can review past updates and delete drafts. Creating, editing and sending updates are currently unavailable.
         </div>
       )}
-      <form
-        onSubmit={submit}
-        className="mt-6 grid gap-3 rounded-2xl bg-[var(--surface)] p-4"
-      >
-        <div className="grid gap-3 sm:grid-cols-2">
-          <input
+      {(enabled || subscriptions) && (
+        <form
+          onSubmit={submit}
+          className="mt-6 grid gap-3 rounded-2xl bg-[var(--surface)] p-4"
+        >
+          <div className="grid gap-3 sm:grid-cols-2">
+            <input
+              disabled={!enabled}
+              value={draft.title}
+              onChange={(event) =>
+                setDraft({ ...draft, title: event.target.value })
+              }
+              maxLength={120}
+              placeholder="Update title"
+              className="studio-input"
+              required
+            />
+            <select
+              disabled={!enabled}
+              value={draft.video_id}
+              onChange={(event) =>
+                setDraft({ ...draft, video_id: Number(event.target.value) })
+              }
+              className="studio-input"
+            >
+              <option value={0}>No release attached</option>
+              {eligibleVideos.map((video) => (
+                <option value={video.id} key={video.id}>
+                  {video.caption || `Release #${video.id}`}
+                </option>
+              ))}
+            </select>
+          </div>
+          <textarea
             disabled={!enabled}
-            value={draft.title}
-            onChange={(event) =>
-              setDraft({ ...draft, title: event.target.value })
-            }
-            maxLength={120}
-            placeholder="Update title"
-            className="studio-input"
+            value={draft.body}
+            onChange={(event) => setDraft({ ...draft, body: event.target.value })}
+            maxLength={2000}
+            rows={4}
+            placeholder="Share a plain-text update without markup or external links…"
+            className="studio-input h-auto py-3"
             required
           />
-          <select
-            disabled={!enabled}
-            value={draft.video_id}
-            onChange={(event) =>
-              setDraft({ ...draft, video_id: Number(event.target.value) })
-            }
-            className="studio-input"
-          >
-            <option value={0}>No release attached</option>
-            {eligibleVideos.map((video) => (
-              <option value={video.id} key={video.id}>
-                {video.caption || `Release #${video.id}`}
-              </option>
-            ))}
-          </select>
-        </div>
-        <textarea
-          disabled={!enabled}
-          value={draft.body}
-          onChange={(event) => setDraft({ ...draft, body: event.target.value })}
-          maxLength={2000}
-          rows={4}
-          placeholder="Share a plain-text update without markup or external links…"
-          className="studio-input h-auto py-3"
-          required
-        />
-        <div className="flex items-center justify-between gap-3">
-          <span className="text-xs text-[var(--muted)]">
-            {draft.title.length}/120 · {draft.body.length}/2000
-          </span>
-          <button
-            disabled={!enabled || create.isPending}
-            className="primary-button"
-          >
-            {create.isPending && (
-              <LoaderCircle size={15} className="animate-spin" />
-            )}{" "}
-            Save draft
-          </button>
-        </div>
-      </form>
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-xs text-[var(--muted)]">
+              {draft.title.length}/120 · {draft.body.length}/2000
+            </span>
+            <button
+              disabled={!enabled || create.isPending}
+              className="primary-button"
+            >
+              {create.isPending && (
+                <LoaderCircle size={15} className="animate-spin" />
+              )}{" "}
+              Save draft
+            </button>
+          </div>
+        </form>
+      )}
       {error && (
         <p
           role="alert"
@@ -287,7 +291,7 @@ function AnnouncementCard({
     if (
       announcement.recipient_estimate === 0 &&
       !confirm(
-        "The latest estimate is zero subscribers. Sending still uses one update from your plan. Send anyway?",
+        "There are no eligible recipients right now. Sending still counts toward your update limit. Send anyway?",
       )
     )
       return;
@@ -441,8 +445,10 @@ function AnnouncementCard({
 function errorMessage(caught: unknown, fallback: string) {
   if (!(caught instanceof ApiError))
     return caught instanceof Error ? caught.message : fallback;
+  if (caught.status === 403)
+    return "You no longer have access to this action. Refresh to see the available fan update tools.";
   if (caught.status === 429)
-    return "The paid-period announcement quota is exhausted. This send was not retried automatically.";
+    return "You’ve reached your fan update limit. This send was not retried automatically.";
   if (
     caught.status === 422 &&
     caught.message.toLowerCase().includes("recipient")

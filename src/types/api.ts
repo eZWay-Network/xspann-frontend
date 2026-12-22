@@ -170,6 +170,7 @@ export type CursorResponse<T> = {
 };
 
 export type PolicyCatalog = {
+  subscription_enabled?: boolean;
   minimum_age: number;
   policies: Record<string, { version: string; url: string; required: boolean }>;
   rights_version: string;
@@ -209,6 +210,7 @@ export type Artist = {
   announcement_subscribers_count: number;
   presentation: { enhanced_profile: boolean; enhanced_directory_card: boolean };
   viewer: { following: boolean; updates_subscribed: boolean; update_subscriptions_available: boolean };
+  has_announcements?: boolean;
   capabilities?: ArtistCapabilities;
   moderation_status?: string;
   data_since?: string;

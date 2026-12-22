@@ -33,6 +33,7 @@ import {
 import { useAuth } from "@/components/common/auth-provider";
 import { XpnLoader } from "@/components/common/xpn-loader";
 import { ApiError } from "@/services/api";
+import { subscriptionsEnabled } from "@/lib/subscriptions";
 import { getEntitlements } from "@/services/billing";
 import { fallbackTracks, getSavedMusicTracks, searchMusicTracks, toMusicTrack } from "@/services/music";
 import { getRelease, scheduleRelease } from "@/services/releases";
@@ -109,7 +110,7 @@ export function UploadVideoForm() {
   const [highQuality, setHighQuality] = useState(true);
   const [reuseContent, setReuseContent] = useState(false);
   const [rightsAccepted, setRightsAccepted] = useState(false);
-  const [publicationMode, setPublicationMode] = useState<PublicationMode>(() => {
+  const [selectedMode, setPublicationMode] = useState<PublicationMode>(() => {
     if (typeof window === "undefined") return "immediate";
     const intent = new URLSearchParams(window.location.search).get("intent");
     return intent === "schedule" ? "schedule" : intent === "draft" ? "draft" : "immediate";
@@ -167,8 +168,12 @@ export function UploadVideoForm() {
   }, [token]);
 
   const submitting = step !== "idle" && step !== "done";
-  const publicationIntent = publicationMode === "immediate" ? "immediate" : "draft";
+
   const canSchedule = Boolean(entitlements.data?.data.capabilities.release_scheduling);
+  const showScheduling = canSchedule || (policies.isSuccess && subscriptionsEnabled(policies.data));
+  // A stale schedule link must never default to publishing immediately.
+  const publicationMode = selectedMode === "schedule" && !showScheduling ? "draft" : selectedMode;
+  const publicationIntent = publicationMode === "immediate" ? "immediate" : "draft";
   const selectedSoundArtist = selectedSound.provider === "original" ? user?.username : selectedSound.artist;
   const externalSoundSelected = selectedSound.provider !== "original" && Boolean(selectedSound.preview_url);
   const selectedSoundUrl = externalSoundSelected ? selectedSound.preview_url : undefined;
@@ -446,7 +451,7 @@ export function UploadVideoForm() {
         return;
       }
       if (!canSchedule) {
-        setError("Release scheduling requires Artist Pro.");
+        setError("Scheduling is currently unavailable. Choose another publication time.");
         return;
       }
       try {
@@ -703,12 +708,13 @@ export function UploadVideoForm() {
               </label>
               <div className="mt-5">
                 <span className="mb-2 block text-sm font-semibold">When to publish</span>
-                <div className="grid grid-cols-3 gap-2" role="group" aria-label="Publication timing">
+                <div className={cx("grid gap-2", showScheduling ? "grid-cols-3" : "grid-cols-2")} role="group" aria-label="Publication timing">
                   {([
                     { value: "immediate", label: "Post now" },
                     { value: "draft", label: "Save draft" },
                     { value: "schedule", label: "Schedule" },
                   ] as Array<{ value: PublicationMode; label: string }>).map((option) => {
+                    if (option.value === "schedule" && !showScheduling) return null;
                     const unavailable = option.value === "schedule" && (!canSchedule || entitlements.isPending);
                     return <button key={option.value} type="button" disabled={unavailable} aria-pressed={publicationMode === option.value} onClick={() => { setError(""); setPublicationMode(option.value); }} className={cx("h-10 rounded-md border px-2 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 disabled:cursor-not-allowed disabled:opacity-55", publicationMode === option.value ? "border-violet-500 bg-violet-50 text-violet-800" : "border-zinc-200 bg-zinc-100 text-zinc-600 hover:border-violet-300")}>{option.label}{option.value === "schedule" && !canSchedule && !entitlements.isPending ? " · Pro" : ""}</button>;
                   })}
@@ -720,7 +726,12 @@ export function UploadVideoForm() {
                     <span className="mt-2 block text-xs font-medium text-violet-700">Time zone: {timeZone}</span>
                   </label>
                 )}
-                {publicationMode === "schedule" && !canSchedule && !entitlements.isPending && <p className="mt-2 text-xs text-zinc-500">Scheduling is available with Artist Pro. <Link href="/pricing" className="font-bold text-violet-700">View plans</Link></p>}
+                {selectedMode === "schedule" && !showScheduling && !entitlements.isPending && (
+                  <p role="status" className="mt-2 text-xs text-zinc-500">
+                    Scheduling is unavailable. Your video will be saved as a draft unless you choose Post now.
+                  </p>
+                )}
+                {showScheduling && publicationMode === "schedule" && !canSchedule && !entitlements.isPending && <p className="mt-2 text-xs text-zinc-500">Scheduling is available with Artist Pro. <Link href="/pricing" className="font-bold text-violet-700">View plans</Link></p>}
               </div>
               <label className="mt-5 flex items-center justify-between rounded-md bg-zinc-100 px-3 py-3 text-sm font-semibold">
                 <span>High-quality uploads</span>

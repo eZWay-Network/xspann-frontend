@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CalendarClock, CheckCircle2, ExternalLink, FileVideo2, LoaderCircle, Music2, PauseCircle, Play, Plus, RefreshCw } from "lucide-react";
 import { XpnLoader } from "@/components/common/xpn-loader";
+import { subscriptionsEnabled } from "@/lib/subscriptions";
 import { formatReleaseInstant, isStaleRightsError, scheduleInstantFromLocal } from "@/lib/releases";
 import { ApiError, apiMediaBlob } from "@/services/api";
 import { getPolicies } from "@/services/auth";
@@ -54,7 +55,7 @@ export function ReleasesPanel({ token, userId, username, canSchedule, initialSel
       <div className="flex flex-col gap-5 border-b border-[var(--line)] bg-[radial-gradient(circle_at_top_left,rgba(139,92,246,.18),transparent_50%)] p-5 sm:flex-row sm:items-center sm:justify-between sm:p-7">
         <div className="flex items-start gap-4">
           <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-violet-600 text-white shadow-[0_10px_24px_rgba(124,58,237,.24)]"><CalendarClock size={23} /></span>
-          <div><p className="text-xs font-bold uppercase tracking-[.16em] text-[var(--royal)]">Release catalog</p><h2 className="mt-1 text-2xl font-semibold">Releases</h2><p className="mt-1 text-sm text-[var(--muted)]">Prepare, schedule, and publish your music videos.</p></div>
+          <div><p className="text-xs font-bold uppercase tracking-[.16em] text-[var(--royal)]">Release catalog</p><h2 className="mt-1 text-2xl font-semibold">Releases</h2><p className="mt-1 text-sm text-[var(--muted)]">{canSchedule ? "Prepare, schedule, and publish your music videos." : "Manage drafts and publish your music videos."}</p></div>
         </div>
         <Link href="/upload?intent=draft" className="primary-button shrink-0"><Plus size={16} /> New private draft</Link>
       </div>
@@ -76,7 +77,7 @@ export function ReleasesPanel({ token, userId, username, canSchedule, initialSel
         ) : rows.length ? (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">{rows.map((release) => <ReleaseCard key={release.id} release={release} token={token} thumbnailUrl={thumbnailById.get(release.id)} selected={selectedId === release.id} onOpen={() => setSelectedId(selectedId === release.id ? null : release.id)} />)}</div>
         ) : (
-          <div className="rounded-2xl border border-dashed border-[var(--line)] bg-[var(--surface)]/45 py-14 text-center"><span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-violet-500/10 text-[var(--royal)]"><FileVideo2 size={27} /></span><h3 className="mt-4 font-semibold">No releases yet</h3><p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-[var(--muted)]">Upload a video as a private draft, review it, then publish immediately or schedule it.</p><Link href="/upload?intent=draft" className="primary-button mt-5"><Plus size={16} /> Create draft</Link></div>
+          <div className="rounded-2xl border border-dashed border-[var(--line)] bg-[var(--surface)]/45 py-14 text-center"><span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-violet-500/10 text-[var(--royal)]"><FileVideo2 size={27} /></span><h3 className="mt-4 font-semibold">No releases yet</h3><p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-[var(--muted)]">Upload a private draft, review it, then publish when you’re ready.</p><Link href="/upload?intent=draft" className="primary-button mt-5"><Plus size={16} /> Create draft</Link></div>
         )}
 
         {releases.hasNextPage && <button type="button" disabled={releases.isFetchingNextPage} onClick={() => void releases.fetchNextPage()} className="mx-auto mt-6 flex h-10 items-center gap-2 rounded-xl border border-[var(--line)] px-4 text-sm font-semibold">{releases.isFetchingNextPage && <LoaderCircle size={15} className="animate-spin" />}{releases.isFetchingNextPage ? "Loading…" : "Load more releases"}</button>}
@@ -171,6 +172,7 @@ function ReleaseMetric({ label, value, icon: Icon, tone = "neutral" }: { label: 
 function ReleaseEditor({ release, thumbnailUrl, token, userId, canSchedule, onClose, onRefresh, onChanged }: { release: Release; thumbnailUrl?: string | null; token: string; userId: number; canSchedule: boolean; onClose: () => void; onRefresh: () => void; onChanged: (release: Release) => void }) {
   const client = useQueryClient();
   const policies = useQuery({ queryKey: ["policies"], queryFn: getPolicies, staleTime: 5 * 60_000 });
+  const showScheduling = canSchedule || (policies.isSuccess && subscriptionsEnabled(policies.data));
   const [scheduleLocal, setScheduleLocal] = useState("");
   const [rightsRefreshRequired, setRightsRefreshRequired] = useState(false);
   const [rightsAccepted, setRightsAccepted] = useState(false);
@@ -196,7 +198,7 @@ function ReleaseEditor({ release, thumbnailUrl, token, userId, canSchedule, onCl
 
   function applySchedule() {
     setError("");
-    if (!canSchedule) { setError("Release scheduling is not available on the current plan."); return; }
+    if (!canSchedule) { setError("Scheduling is currently unavailable."); return; }
     if (!ready) { setError("The release must finish processing before it can be scheduled."); return; }
     if (rightsRefreshRequired && !rightsAccepted) { setError("Confirm the current rights declaration before scheduling again."); return; }
     let publishAt: string;
@@ -211,10 +213,21 @@ function ReleaseEditor({ release, thumbnailUrl, token, userId, canSchedule, onCl
   }
 
   return <section className="rounded-2xl border border-violet-500/25 bg-[var(--background)] p-5 sm:p-6"><div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-[.16em] text-[var(--royal)]">Release controls</p><h3 className="mt-1 text-xl font-semibold">{release.caption || `Release #${release.id}`}</h3><p className="mt-1 text-xs capitalize text-[var(--muted)]">{release.processing_state} · {release.publication_state} · {release.moderation_status.replaceAll("_", " ")} · version {release.version}</p></div><button type="button" onClick={onClose} className="text-sm font-bold text-[var(--muted)]">Close</button></div>
-    {release.paused_reason && <div className="mt-4 rounded-xl bg-amber-500/10 p-4 text-sm text-amber-300"><p className="font-semibold">Schedule returned to draft</p><p className="mt-1">{release.paused_reason}</p><p className="mt-2 text-xs">Resolve the issue, then explicitly publish or choose a new schedule.</p></div>}
+    {release.paused_reason && <div className="mt-4 rounded-xl bg-amber-500/10 p-4 text-sm text-amber-300"><p className="font-semibold">Schedule returned to draft</p><p className="mt-1">{release.paused_reason}</p><p className="mt-2 text-xs">Resolve the issue, then choose when to publish.</p></div>}
     {release.error_code && <InlineError message={`Processing failure: ${release.error_code}`} />}
     <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,420px)_1fr]"><PrivateReleasePreview release={release} thumbnailUrl={thumbnailUrl} token={token} onRefresh={onRefresh} /><div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-4"><p className="font-semibold">Video details are managed separately</p><p className="mt-2 text-sm leading-6 text-[var(--muted)]">Caption, visibility, location, reuse settings, and video deletion belong to the video manager. This workspace only controls processing and publication.</p><dl className="mt-4 grid grid-cols-2 gap-3 text-xs"><div><dt className="text-[var(--muted)]">Visibility</dt><dd className="mt-1 font-semibold capitalize">{release.visibility}</dd></div><div><dt className="text-[var(--muted)]">Location</dt><dd className="mt-1 truncate font-semibold">{release.location_name || "Not set"}</dd></div></dl><Link href="/posts" className="mt-5 inline-flex h-10 items-center gap-2 rounded-xl border border-[var(--line)] px-4 text-sm font-semibold text-[var(--royal)]">Open video manager <ExternalLink size={14} /></Link></div></div>
-    <div className="mt-6 border-t border-[var(--line)] pt-5"><div className="flex flex-wrap items-end gap-3"><Field label={`${release.publication_state === "scheduled" ? "New publication time" : "Publication time"} (${timeZone})`}><input type="datetime-local" value={scheduleLocal} onChange={(event) => setScheduleLocal(event.target.value)} className="studio-input min-w-64" /></Field><button type="button" disabled={!canSchedule || !ready || !scheduleLocal || busy !== ""} onClick={applySchedule} className="primary-button">{busy === "schedule" && <LoaderCircle size={15} className="animate-spin" />} {release.publication_state === "scheduled" ? "Reschedule" : "Schedule release"}</button>{!canSchedule && <Link href="/pricing" className="inline-flex h-10 items-center gap-2 text-sm font-bold text-[var(--royal)]">Scheduling requires Artist Pro <ExternalLink size={14} /></Link>}</div>{scheduleLocal && <SchedulePreview value={scheduleLocal} timeZone={timeZone} />}{release.publish_at && release.timezone && <p className="mt-3 text-sm text-[var(--muted)]">Confirmed instant: <b className="text-[var(--foreground)]">{formatReleaseInstant(release.publish_at, release.timezone)}</b> · {new Date(release.publish_at).toISOString()}</p>}{rightsRefreshRequired && <label className="mt-4 flex items-start gap-3 rounded-xl border border-violet-500/20 bg-violet-500/[0.06] p-4 text-sm"><input type="checkbox" checked={rightsAccepted} onChange={(event) => setRightsAccepted(event.target.checked)} className="mt-1 accent-violet-600" /><span><b>Rights confirmation required</b><span className="mt-1 block text-xs leading-5 text-[var(--muted)]">{policies.data?.data.rights_declaration ?? "Load the current policy before rescheduling."}</span></span></label>}</div>
+    {(showScheduling || release.publish_at) && (
+      <div className="mt-6 border-t border-[var(--line)] pt-5">
+        {showScheduling && (
+          <>
+            <div className="flex flex-wrap items-end gap-3"><Field label={`${release.publication_state === "scheduled" ? "New publication time" : "Publication time"} (${timeZone})`}><input type="datetime-local" value={scheduleLocal} onChange={(event) => setScheduleLocal(event.target.value)} className="studio-input min-w-64" /></Field><button type="button" disabled={!canSchedule || !ready || !scheduleLocal || busy !== ""} onClick={applySchedule} className="primary-button">{busy === "schedule" && <LoaderCircle size={15} className="animate-spin" />} {release.publication_state === "scheduled" ? "Reschedule" : "Schedule release"}</button>{!canSchedule && <Link href="/pricing" className="inline-flex h-10 items-center gap-2 text-sm font-bold text-[var(--royal)]">Scheduling requires Artist Pro <ExternalLink size={14} /></Link>}</div>
+            {scheduleLocal && <SchedulePreview value={scheduleLocal} timeZone={timeZone} />}
+          </>
+        )}
+        {release.publish_at && release.timezone && <p className="mt-3 text-sm text-[var(--muted)]">Confirmed instant: <b className="text-[var(--foreground)]">{formatReleaseInstant(release.publish_at, release.timezone)}</b> · {new Date(release.publish_at).toISOString()}</p>}
+        {canSchedule && rightsRefreshRequired && <label className="mt-4 flex items-start gap-3 rounded-xl border border-violet-500/20 bg-violet-500/[0.06] p-4 text-sm"><input type="checkbox" checked={rightsAccepted} onChange={(event) => setRightsAccepted(event.target.checked)} className="mt-1 accent-violet-600" /><span><b>Rights confirmation required</b><span className="mt-1 block text-xs leading-5 text-[var(--muted)]">{policies.data?.data.rights_declaration ?? "Load the current policy before rescheduling."}</span></span></label>}
+      </div>
+    )}
     {error && <div className="mt-5"><InlineError message={error} />{error.includes("another tab") && <button type="button" onClick={onRefresh} className="text-sm font-bold text-[var(--royal)]"><RefreshCw size={14} className="mr-1 inline" /> Reload latest release</button>}</div>}{notice && <p role="status" className="mt-5 text-sm text-[var(--muted)]">{notice}</p>}
     <div className="mt-6 flex flex-wrap gap-2 border-t border-[var(--line)] pt-5">{release.processing_state === "failed" && <ActionButton disabled={busy !== ""} onClick={() => void run("retry", () => retryRelease(release.id, token))}><RefreshCw size={15} /> Retry processing</ActionButton>}{release.publication_state === "draft" && ready && <ActionButton disabled={busy !== ""} onClick={() => void run("publish", () => publishRelease(release.id, release.version, token))}><Play size={15} /> Publish now</ActionButton>}{release.publication_state === "scheduled" && <ActionButton disabled={busy !== ""} onClick={() => void run("cancel", () => cancelReleaseSchedule(release.id, release.version, token))}><PauseCircle size={15} /> Cancel schedule</ActionButton>}</div>
   </section>;
